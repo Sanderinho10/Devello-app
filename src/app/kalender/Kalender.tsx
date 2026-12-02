@@ -8,6 +8,7 @@ import {
   ARBEID_TIL,
   HENDING_NAMN,
   HENDING_TYPAR,
+  VIS_TIL,
   bitPaaDag,
   innanfor,
   isoDato,
@@ -18,7 +19,7 @@ import {
   plasserSideOmSide,
   startPaaDag,
   tidTekst,
-  utanforArbeidstid,
+  utanforVanlegVisning,
   vekenummer,
 } from "@/lib/kalender/tid";
 import { HendingDialog, type Forslag } from "./HendingDialog";
@@ -62,8 +63,9 @@ const LAGRA_DOGN = "devello.kalender.heiledognet";
  *   - Uke: klassisk timeplan med klokkeslett. Dra for å flytte, dra i
  *     nedre kant for å endre lengda. Kvarter for kvarter.
  *
- * Begge viser arbeidstida (07–15), markert med farge. «Hele døgnet» tek
- * fram timane utanfor.
+ * Begge viser til vanleg måndag til fredag, 07–17: arbeidstida (07–15)
+ * markert med farge, og to timar etterpå med kvit bakgrunn. «Hele døgnet
+ * + helg» tek fram resten av døgnet og laurdag og søndag.
  *
  * Flytting blir lagra med ein gong og kan angrast. Dra og slepp er for mus
  * og penn; på telefon opnar eit trykk avtalen som før, så sidene framleis
@@ -150,7 +152,11 @@ export function Kalender({ startDato }: { startDato: string | null }) {
     return () => clearTimeout(t);
   }, [angre]);
 
-  const dagar = useMemo(() => Array.from({ length: 7 }, (_, i) => leggTilDagar(ukeStart, i)), [ukeStart]);
+  // Helga blir berre vist saman med heile døgnet.
+  const dagar = useMemo(
+    () => Array.from({ length: heileDognet ? 7 : 5 }, (_, i) => leggTilDagar(ukeStart, i)),
+    [ukeStart, heileDognet],
+  );
   const hendingar: Hending[] = useMemo(
     () =>
       (data?.hendingar ?? [])
@@ -160,8 +166,8 @@ export function Kalender({ startDato }: { startDato: string | null }) {
   );
   // Timane som blir viste, og kor mange avtalar som ligg (delvis) utanfor dei.
   const fraTime = heileDognet ? 0 : ARBEID_FRA;
-  const tilTime = heileDognet ? 24 : ARBEID_TIL;
-  const utanfor = useMemo(() => hendingar.filter(utanforArbeidstid).length, [hendingar]);
+  const tilTime = heileDognet ? 24 : VIS_TIL;
+  const utanfor = useMemo(() => hendingar.filter(utanforVanlegVisning).length, [hendingar]);
   const kanRedigere = Boolean(data?.kan_redigere);
   const kolleger = data?.kolleger ?? [];
 
@@ -279,9 +285,9 @@ export function Kalender({ startDato }: { startDato: string | null }) {
             className={`button secondary kal-dogn${heileDognet ? " aktiv" : ""}`}
             aria-pressed={heileDognet}
             onClick={byttDogn}
-            title={heileDognet ? "Vis bare arbeidstiden, 07–15" : "Vis også timene utenfor arbeidstiden"}
+            title={heileDognet ? "Vis bare mandag–fredag, 07–17" : "Vis også lørdag, søndag og resten av døgnet"}
           >
-            Hele døgnet
+            Hele døgnet + helg
             {!heileDognet && utanfor > 0 && <span className="kal-dogn-tal">{utanfor} utenfor</span>}
           </button>
           <nav className="type-switch kompakt" aria-label="Visning">
@@ -391,6 +397,8 @@ const erIDag = (d: Date) => isoDato(d) === isoDato(new Date());
 const erHelg = (d: Date) => d.getDay() % 6 === 0;
 /** Er timen i arbeidstida? Helga har inga. */
 const erArbeidstime = (d: Date, t: number) => !erHelg(d) && t >= ARBEID_FRA && t < ARBEID_TIL;
+/** Dei to timane etter arbeidstida på kvardagar (15 og 16): kvit bakgrunn. */
+const erEttertid = (d: Date, t: number) => !erHelg(d) && t >= ARBEID_TIL && t < VIS_TIL;
 
 // ── Dra og slepp ────────────────────────────────────────────────────────────
 
@@ -610,6 +618,8 @@ function Montorvisning({
   const [drag, setDrag] = useState<MontorDrag | null>(null);
 
   const timar = Array.from({ length: tilTime - fraTime }, (_, i) => fraTime + i);
+  // Timetalet per person gjeld heile veka, også når helga er skjult.
+  const heileVeka = Array.from({ length: 7 }, (_, i) => leggTilDagar(dagar[0], i));
   const tal = timar.length;
   const trong = tal > 12;
   const pst = (t: number) => `${((t - fraTime) / tal) * 100}%`;
@@ -692,7 +702,7 @@ function Montorvisning({
   return (
     <div className="card">
       <div className="tabell-rull">
-        <table className="kal-montorer kal-tidslinje" style={{ minWidth: 150 + 7 * tal * (trong ? 14 : 16) }}>
+        <table className="kal-montorer kal-tidslinje" style={{ minWidth: 150 + dagar.length * tal * (trong ? 14 : 16) }}>
           <thead>
             <tr>
               <th className="kal-person" rowSpan={2}>
@@ -720,7 +730,7 @@ function Montorvisning({
           </thead>
           <tbody>
             {rader.map((r) => {
-              const timarPlanlagt = planlagdeTimar(r.hendingar, dagar);
+              const timarPlanlagt = planlagdeTimar(r.hendingar, heileVeka);
               const celler = dagar.map((d) => ({ d, ...stolpar(r.hendingar, d) }));
               const hogd = Math.max(Math.max(...celler.map((c) => c.linjer)) * LINJE_PX + 6, RAD_MIN_PX);
               return (
@@ -747,7 +757,7 @@ function Montorvisning({
                           {timar.map((t) => (
                             <div
                               key={t}
-                              className={`kal-rute${erArbeidstime(d, t) ? " arbeid" : ""}`}
+                              className={`kal-rute${erArbeidstime(d, t) ? " arbeid" : erEttertid(d, t) ? " ettertid" : ""}`}
                               title={kanRedigere ? `${String(t).padStart(2, "0")}:00 – ledig` : undefined}
                               onClick={() => {
                                 if (rettEtterDrag()) return;
@@ -898,7 +908,7 @@ function Ukevisning({
   return (
     <div className="card">
       <div className="tabell-rull">
-        <div className="kal-uke">
+        <div className="kal-uke" style={{ "--kal-dagar": dagar.length } as React.CSSProperties}>
           <div className="kal-uke-hovud">
             <div />
             {dagar.map((d) => (
