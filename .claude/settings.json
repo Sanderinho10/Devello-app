@@ -76,7 +76,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/utviklingsflyt.mjs session-start\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/utviklingsflyt.mjs\" session-start",
             "timeout": 10
           }
         ]
@@ -88,7 +88,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/utviklingsflyt.mjs spor\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/utviklingsflyt.mjs\" spor",
             "timeout": 10
           }
         ]
@@ -99,7 +99,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/utviklingsflyt.mjs stopp\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/utviklingsflyt.mjs\" stopp",
             "timeout": 10
           }
         ]
