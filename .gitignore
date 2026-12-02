@@ -20,3 +20,9 @@ evaluering/gullsett/
 prover/*
 !prover/.gitkeep
 !prover/README.md
+
+# Agentflyt og Supabase CLI (lokalt)
+.claude/state/
+supabase/.temp/
+test-results/
+playwright-report/

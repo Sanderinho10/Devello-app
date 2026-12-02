@@ -12,7 +12,7 @@
 -- brukt opp. En skanner som henter siden etterlater ingenting.
 
 alter table invitations
-  add column token         text not null default encode(gen_random_bytes(24), 'hex'),
+  add column token         text not null default encode(extensions.gen_random_bytes(24), 'hex'),
   add column token_used_at timestamptz;
 
 create unique index invitations_token_key on invitations (token);

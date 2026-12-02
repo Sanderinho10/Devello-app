@@ -24,7 +24,7 @@ create table login_tokens (
   user_id    uuid not null references auth.users(id) on delete cascade,
 
   -- 32 tilfeldige byte. Lenken er hele beviset, så den skal ikke kunne gjettes.
-  token      text not null default encode(gen_random_bytes(32), 'hex'),
+  token      text not null default encode(extensions.gen_random_bytes(32), 'hex'),
 
   -- Kort levetid. En innloggingslenke som ligger i innboksen i en uke er en
   -- nøkkel som ligger under matta.
