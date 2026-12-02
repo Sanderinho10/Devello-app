@@ -5322,6 +5322,9 @@ dl.kunde-kort-info {
 .kal-rute.arbeid {
   background: var(--kal-arbeid);
 }
+.kal-rute.ettertid {
+  background: var(--surface);
+}
 .kal-celle.i-dag .kal-rute.arbeid {
   background: rgba(52, 199, 89, 0.22);
 }
@@ -5366,7 +5369,7 @@ dl.kunde-kort-info {
 .kal-uke-heildag,
 .kal-uke-kropp {
   display: grid;
-  grid-template-columns: 56px repeat(7, minmax(0, 1fr));
+  grid-template-columns: 56px repeat(var(--kal-dagar, 7), minmax(0, 1fr));
 }
 .kal-uke-hovud {
   border-bottom: 1px solid var(--border);

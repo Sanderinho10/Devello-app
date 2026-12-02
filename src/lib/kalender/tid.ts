@@ -105,6 +105,8 @@ export function bitPaaDag<T extends Tidsrom>(h: T, dag: Date): (T & { fraKl: Dat
 /** Vanleg arbeidstid, i heile timar. Kalenderen viser desse timane til vanleg. */
 export const ARBEID_FRA = 7;
 export const ARBEID_TIL = 15;
+/** Kalenderen viser to timar etter arbeidstida til vanleg, altså til 17. */
+export const VIS_TIL = 17;
 
 /** Biten av ein avtale på ein dag som timar etter midnatt: 07:30–15:00 blir 7,5–15. Midnatt etterpå er 24. */
 export function klokketimar(bit: { fraKl: Date; tilKl: Date }, dag: Date): { fra: number; til: number } {
@@ -128,6 +130,19 @@ export function utanforArbeidstid(h: { start: Date; slutt: Date; all_day?: boole
   const start = h.start.getHours() + h.start.getMinutes() / 60;
   const slutt = h.slutt.getHours() + h.slutt.getMinutes() / 60;
   return start < ARBEID_FRA || start >= ARBEID_TIL || slutt > ARBEID_TIL || slutt <= ARBEID_FRA;
+}
+
+/**
+ * Ligg avtalen (delvis) utanfor det kalenderen viser til vanleg — måndag til
+ * fredag, 07–17? Heildagsavtalar på kvardagar gjer ikkje det.
+ */
+export function utanforVanlegVisning(h: { start: Date; slutt: Date; all_day?: boolean }): boolean {
+  const erHelg = (d: Date) => d.getDay() % 6 === 0;
+  if (erHelg(h.start) || erHelg(new Date(h.slutt.getTime() - 1))) return true;
+  if (h.all_day) return false;
+  const start = h.start.getHours() + h.start.getMinutes() / 60;
+  const slutt = h.slutt.getHours() + h.slutt.getMinutes() / 60;
+  return start < ARBEID_FRA || start >= VIS_TIL || slutt > VIS_TIL || slutt <= ARBEID_FRA;
 }
 
 /**

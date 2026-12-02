@@ -14,6 +14,7 @@ const {
   innanfor,
   klokketimar,
   utanforArbeidstid,
+  utanforVanlegVisning,
   isoDato,
   klokke,
   leggTilDagar,
@@ -84,6 +85,10 @@ sjekk("7–15 er i arbeidstida", utanforArbeidstid({ start: t("2026-11-09", "07:
 sjekk("15–17 er utanfor", utanforArbeidstid({ start: t("2026-11-09", "15:00"), slutt: t("2026-11-09", "17:00") }), true);
 sjekk("06–08 er utanfor", utanforArbeidstid({ start: t("2026-11-09", "06:00"), slutt: t("2026-11-09", "08:00") }), true);
 sjekk("heildag er ikkje utanfor", utanforArbeidstid({ start: t("2026-11-09"), slutt: t("2026-11-10"), all_day: true }), false);
+sjekk("15–17 er med i vanleg visning", utanforVanlegVisning({ start: t("2026-11-09", "15:00"), slutt: t("2026-11-09", "17:00") }), false);
+sjekk("16–18 er utanfor vanleg visning", utanforVanlegVisning({ start: t("2026-11-09", "16:00"), slutt: t("2026-11-09", "18:00") }), true);
+sjekk("laurdag er utanfor vanleg visning", utanforVanlegVisning({ start: t("2026-11-14", "09:00"), slutt: t("2026-11-14", "11:00") }), true);
+sjekk("heildag fredag er ikkje utanfor vanleg visning", utanforVanlegVisning({ start: t("2026-11-13"), slutt: t("2026-11-14"), all_day: true }), false);
 
 // Tekst
 sjekk("tidTekst same dag", tidTekst({ start: t("2026-11-09", "10:00"), slutt: t("2026-11-09", "15:00"), heileDagen: false }), "10:00–15:00");
