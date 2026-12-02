@@ -16,7 +16,7 @@ AI-fakturaforslag → POGO/Tripletex. Montørappen (`montor/`, Expo) brukar API-
 køyrer på Railway. Kvar modul skal kunne seljast åleine (modulflagg i `companies.moduler`).
 
 ## Gjer dette
-1. `git fetch origin` → `git diff origin/main --stat` og heile diffen.
+1. `git fetch origin` → `git diff origin/HEAD --stat` og heile diffen.
 2. **Følg trådane:** for kvar endra eksport, lib-funksjon, API-rute, tabell, kolonne eller
    RPC — søk etter alle brukarar i `src/`, `scripts/`, `montor/`. Er alle framleis rette?
 3. **Kontraktar:** endra svar/feilkodar i API-ruter som nettappen, montørappen eller
@@ -30,7 +30,7 @@ køyrer på Railway. Kvar modul skal kunne seljast åleine (modulflagg i `compan
    og kladd i Outlook · PDF · ordre frå tilbod · timar/materiell frå montørapp · grossist-
    import og nattjobb · fakturaforslag → overføring · Boligmappa · abonnement og tilgang.
 7. **Database:** migrasjonsnummer ledig og i rekkjefølgje, idempotent, ingen endring av
-   køyrde filer. Rekkjefølgje i prod: **migrasjon fyrst, så merge** (Railway deployer main).
+   køyrde filer. Rekkjefølgje i prod: **migrasjon fyrst, så merge** (Railway deployer standardbranchen `claude/tilbudsagent-produktbyggspec-v2-xj6tvj`).
 8. **Miljø:** nye miljøvariablar? Då må dei inn i `.env.example`, Railway (Sander) og
    eventuelt nattjobb-servicen.
 9. **Arkitektur:** følgjer endringa eksisterande mønster, eller lagar ho ein parallell variant?

@@ -34,7 +34,8 @@ utviklar → `kodegranskar` (loop til GODKJENT) → `tryggleiksvakt` (ved behov)
 → `utviklingssjef` → `demotestar` (test i Devello Demo) → `jurist` (ved behov)
 → klarsignal + LEVERING → prod med Sander sitt «ja, prod».
 
+Prod-branchen (Railway) er standardbranchen `claude/tilbudsagent-produktbyggspec-v2-xj6tvj`, ikkje main.
 Vern-hooken (`.claude/hooks/vern.mjs`) gir ja/nei-boks på kvar skriving mot prod,
-push til main og VERN-filer, og nektar `.env`, andre Supabase-prosjekt og e-postsending.
+push til prod-branchen og VERN-filer, og nektar `.env`, andre Supabase-prosjekt og e-postsending.
 Hookane køyrer berre i lokale økter — kod Devello lokalt. Unntak frå flyten: rein Q&A,
 eller «utan flyt».

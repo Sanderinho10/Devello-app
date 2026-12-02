@@ -15,7 +15,7 @@ av ein kunde. Alt du gjer, er for å hindre det.
 Du granskar **diffen** og følgjer han dit han får konsekvensar.
 
 ## Gjer dette
-1. `git fetch origin` → `git diff origin/main`. Les heile diffen og fila rundt.
+1. `git fetch origin` → `git diff origin/HEAD`. Les heile diffen og fila rundt.
 2. Gjeldande skjema: les med Supabase MCP, berre `SELECT`. Demo `tkhgyvgkfaxcjcurtgqz`
    og prod `ufzpqztolqxcaumkipfk` skal vere like — sjekk prod når det gjeld RLS.
 3. Sjekk det som er relevant:

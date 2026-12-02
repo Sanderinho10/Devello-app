@@ -25,6 +25,9 @@ import { pathToFileURL } from "node:url";
 
 export const DEMO_REF = "tkhgyvgkfaxcjcurtgqz";
 export const PROD_REF = "ufzpqztolqxcaumkipfk";
+/** Branchar Railway deployer til prod frå. Standardbranchen på GitHub er claude/tilbudsagent-… (ikkje main). */
+export const PROD_BRANCHAR = ["main", "master", "claude/tilbudsagent-produktbyggspec-v2-xj6tvj"];
+const PB_RE = PROD_BRANCHAR.map((b) => b.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")).join("|");
 
 /** Filer som krev ja frå Sander (prefiks, små bokstavar, «/»). */
 export const VERN = [
@@ -95,7 +98,7 @@ function vurderMcp(tool, input) {
     return ["deny", `Feil prosjekt (${ref}). Devello-agentar skriv berre til Devello Demo, og til prod med ja.`];
   }
   if (/github/i.test(t) && /__(merge_pull_request|push_files|create_or_update_file|delete_file|update_pull_request_branch)$/i.test(t)) {
-    return ["ask", `GitHub-skriving (${t.split("__").pop()}). Merge til main deployer prod på Railway.`];
+    return ["ask", `GitHub-skriving (${t.split("__").pop()}). Merge til standardbranchen deployer prod på Railway.`];
   }
   return [null];
 }
@@ -183,11 +186,11 @@ export function vurderKommando(cmd, rot) {
     if (kmd === "git") {
       const sub = argv.join(" ");
       if (/^push\b[^\n]*(\s--force\b|\s-f\b|\s--force-with-lease\b|\s--delete\b|\s-d\b|\s--mirror\b|\s\+)/i.test(sub)) return ["deny", "Aldri force-push eller sletting av branchar på remote."];
-      if (/^push\b[^\n]*(\s|:)(refs\/heads\/)?(main|master)(\s|$)/i.test(sub)) { ask = "Push til main = prod-deploy på Railway. Krev ja frå Sander."; continue; }
+      if (new RegExp(`^push\\b[^\\n]*(\\s|:)(refs/heads/)?(${PB_RE})(\\s|$)`, "i").test(sub)) { ask = "Push til prod-branchen = prod-deploy på Railway. Krev ja frå Sander."; continue; }
       if (/^push\b/i.test(sub) && argv.filter((t) => !t.startsWith("-")).length < 3) {
         try {
           const head = readFileSync(resolve(rot, ".git", "HEAD"), "utf8");
-          if (/refs\/heads\/(main|master)\s*$/.test(head)) ask = "Du står på main — push = prod-deploy. Krev ja frå Sander.";
+          if (new RegExp(`refs/heads/(${PB_RE})\\s*$`).test(head)) ask = "Du står på prod-branchen — push = prod-deploy. Krev ja frå Sander.";
         } catch { /* worktree e.l. */ }
         continue;
       }
@@ -262,6 +265,8 @@ export function sjolvtest(rot) {
     T("Bash", { command: "railway logs" }, null),
     T("Bash", { command: "git push origin main" }, "ask"),
     T("Bash", { command: "git push origin feat/x" }, null),
+    T("Bash", { command: "git push origin claude/tilbudsagent-produktbyggspec-v2-xj6tvj" }, "ask"),
+    T("Bash", { command: "git push origin HEAD:refs/heads/claude/tilbudsagent-produktbyggspec-v2-xj6tvj" }, "ask"),
     T("Bash", { command: "git push --force origin feat/x" }, "deny"),
     T("Bash", { command: "git reset --hard origin/main" }, "ask"),
     T("Bash", { command: "gh pr merge 74 --squash" }, "ask"),

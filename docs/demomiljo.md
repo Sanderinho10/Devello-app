@@ -64,7 +64,7 @@ Nullstille seed (idempotent): `npx supabase db query --linked -f supabase/seed-d
 1. Ny fil `supabase/migrations/NNNN_namn.sql` (neste nummer), idempotent.
 2. Demo: `npx supabase db push --remote` (CLI-en lenka til demo).
 3. Prod: etter grøn demotest og Sander sitt ja — Supabase MCP `apply_migration`
-   (`name` = filnamnet utan `.sql`), **før** PR-en blir merga (Railway deployer `main`).
+   (`name` = filnamnet utan `.sql`), **før** PR-en blir merga (Railway deployer standardbranchen `claude/tilbudsagent-produktbyggspec-v2-xj6tvj`).
 
 CLI v3 køyrer mot lokal stack som standard — bruk `--remote` for det lenka prosjektet.
 CLI-en køyrer utan `extensions` i søkestien: skriv `extensions.gen_random_bytes(…)` osb.

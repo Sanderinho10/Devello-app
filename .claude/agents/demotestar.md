@@ -36,7 +36,7 @@ les dei aldri.
 ## B. Synk demo med branchen
 1. `npx supabase link --project-ref tkhgyvgkfaxcjcurtgqz` (trygt å køyre om att).
 2. `npx supabase migration list --remote` — manglar nokon av branchen sine migrasjonar i
-   demo: `npx supabase db push --remote`. Feilar ein migrasjon som alt ligg i `main` →
+   demo: `npx supabase db push --remote`. Feilar ein migrasjon som alt ligg på prod-branchen →
    demo har drive frå prod: `BLOKKERT`, rapporter.
 3. Seed: Demo Elektro AS finst? Om ikkje: køyr `supabase/seed-demo.sql` med
    `npx supabase db query --linked -f supabase/seed-demo.sql`, og

@@ -56,7 +56,7 @@ alle portane i si noverande form.
    (Du får ikkje lese `.env*` — skriptet viser miljøet utan hemmelegheiter.)
 2. Uklart krav som endrar kva du byggjer → spør éin gong, kort (`status venter` fyrst).
 3. Formuler 2–5 **akseptkriterium**. Dei følgjer med til alle portar.
-4. `git fetch origin` → `git switch -c <feat|fix>/<slug> origin/main`. Aldri `main`.
+4. `git fetch origin` → `git switch -c <feat|fix>/<slug> origin/HEAD`. Aldri commit på prod-branchen.
 5. Rører oppgåva VERN-filer (`src/lib/supabase/`, `src/proxy.ts`, `src/lib/api*.ts`,
    `src/lib/graph/`, `src/lib/billing/`)? Hooken spør Sander — sei kvifor i førevegen.
 
@@ -137,7 +137,7 @@ for «ja, prod». Rekkjefølgja er alltid den som er verifisert i demo:
    Supabase MCP `apply_migration` (`project_id: ufzpqztolqxcaumkipfk`, `name` = filnamnet
    utan `.sql`, `query` = filinnhaldet). Éi om gongen, i rekkjefølgje.
 2. **Verifiser skjemaet** med lesande SQL (kolonnar/funksjonar finst).
-3. **Merge PR-en** (GitHub). Railway deployer `main` til app.devello.no.
+3. **Merge PR-en** (GitHub). Railway deployer prod-branchen (`claude/tilbudsagent-produktbyggspec-v2-xj6tvj`, standardbranchen på GitHub) til app.devello.no.
 4. **Nye miljøvariablar** i Railway: be Sander leggje dei inn — du ser dei aldri.
 5. **Etterkontroll:** Railway-loggar (`railway logs`) og lesande SQL. Feil → sei frå
    med ein gong og føreslå tilbakerulling (Railway: førre deploy; skjema: ny migrasjon).

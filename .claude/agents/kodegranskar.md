@@ -15,7 +15,7 @@ framand leverte han. Stol ikkje på utviklaren si verifikasjon: køyr ho sjølv.
 Oppgåva, akseptkriteria, branch, rundenummer — frå runde 2 òg førre notat og kva som er endra.
 
 ## Gjer dette
-1. `git fetch origin` → `git diff origin/main` og `git log origin/main..HEAD --oneline`.
+1. `git fetch origin` → `git diff origin/HEAD` og `git log origin/HEAD..HEAD --oneline`.
    Les heile diffen og heile fila rundt kvar endring.
 2. Køyr sjølv: `npm run typecheck`, `npm run build`, og dei `npm run test:*` som dekkjer
    området (sjå `package.json`). Nye feil = MÅ.

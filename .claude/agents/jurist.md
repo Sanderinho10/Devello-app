@@ -21,7 +21,7 @@ med det plattforma faktisk gjer, og flaggar det som krev fagfolk.
   Kundevendt tekst skal gjennom Kritikar i Cowork før nokon kunde ser han.
 
 ## Gjer dette
-1. `git diff origin/main` — forstå kva endringa gjer med data, tilgangar og pengar.
+1. `git diff origin/HEAD` — forstå kva endringa gjer med data, tilgangar og pengar.
 2. Vurder:
    - **Personvern (GDPR/personopplysningslova):** ny kategori data henta frå postkassen
      eller lagra? Lagringstid? Sletting når kunden sluttar? Personopplysningar om
