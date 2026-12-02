@@ -3,6 +3,7 @@ import { generateDraft } from "@/lib/claude/generate";
 import { fagFor, motorFor } from "@/lib/claude/motor-versjon";
 import { activePriceItems } from "@/lib/pricelist/active";
 import { logDraftVersion } from "@/lib/drafts/versions";
+import { settAvsender } from "@/lib/drafts/avsender";
 import { loggAktivitet } from "@/lib/aktivitet";
 import { assessConfidence, countUnresolvedLines } from "@/lib/drafts/confidence";
 import { forbeholdsBibliotek } from "@/lib/referanser/forbehold";
@@ -181,6 +182,10 @@ export async function generateForLead(
     .single();
 
   if (error) throw new Error(error.message);
+
+  // Den som ba om utkastet står som avsender på tilbudet. Settes én gang:
+  // en kollega som genererer på nytt, tar ikke over tilbudet.
+  await settAvsender(admin, draft.id, opts.userId);
 
   // Løpenummeret settes første gang og står siden: regenerering og nye
   // versjoner er samme tilbud. Deles ut atomisk i databasen.

@@ -91,6 +91,8 @@ export interface Member {
   id: string;
   email: string;
   full_name: string | null;
+  /** Brukerens eget nummer. Står på tilbudene brukeren lager. */
+  phone?: string | null;
   role: UserRole;
   /**
    * Har aldri logga inn. Gamle invitasjonar via Supabase oppretta brukaren
@@ -288,6 +290,8 @@ export interface Draft {
   id: string;
   lead_id: string;
   company_id: string | null;
+  /** Brukeren som laget tilbudet. Står som avsender i PDF-en. */
+  created_by?: string | null;
   /** Løpenummer per selskap, fra 1000. Satt første gang agenten lager utkastet; står gjennom nye versjoner. */
   quote_no: number | null;
   quote_type: QuoteType;

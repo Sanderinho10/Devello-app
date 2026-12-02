@@ -6,6 +6,7 @@ import { medTilbudsnr, medTilbudsnrIKropp } from "@/lib/drafts/tilbudsnr";
 import { brandImageBytes } from "@/lib/brand/image-bytes";
 import { logoDataUri } from "@/lib/pdf/logo";
 import { renderQuoteHtml } from "@/lib/pdf/template";
+import { brandMedAvsender, settAvsender } from "@/lib/drafts/avsender";
 import { kundenummerForLead } from "@/lib/kunder/koble";
 import { mottakerFor } from "@/lib/drafts/mottaker";
 import { diffSnapshots, logDraftVersion } from "@/lib/drafts/versions";
@@ -119,6 +120,9 @@ export async function POST(
       payload.email_body = medTilbudsnrIKropp(payload.email_body, draft.quote_no);
     }
 
+    // Et tilbud fra før avsenderen ble lagret får den som bekrefter det.
+    await settAvsender(admin, draft.id, session.userId);
+
     // 1. PDF — bare for punktpris og fastpris.
     let pdf: Buffer | null = null;
     let pdfPath: string | null = null;
@@ -127,7 +131,7 @@ export async function POST(
       const html = renderQuoteHtml({
         document: payload.document,
         quoteType: payload.quote_type,
-        brand: brand ?? {},
+        brand: await brandMedAvsender(admin, { draftId: draft.id, fallbackUserId: session.userId, brand }),
         companyName: company!.name,
         logoSrc: await logoDataUri(admin, brand?.logo_path),
         address: {

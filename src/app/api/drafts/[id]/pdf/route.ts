@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { htmlToPdf } from "@/lib/pdf/render";
 import { logoDataUri } from "@/lib/pdf/logo";
 import { renderQuoteHtml } from "@/lib/pdf/template";
+import { brandMedAvsender } from "@/lib/drafts/avsender";
 import { kundenummerForLead } from "@/lib/kunder/koble";
 import { errorResponse, sessionOr401 } from "@/lib/api";
 import { supabaseAdmin } from "@/lib/supabase/server";
@@ -60,7 +61,7 @@ export async function GET(
       renderQuoteHtml({
         document: draft.document as QuoteDocument,
         quoteType,
-        brand: brand ?? {},
+        brand: await brandMedAvsender(admin, { draftId: draft.id, fallbackUserId: session.userId, brand }),
         companyName: company!.name,
         logoSrc: await logoDataUri(admin, brand?.logo_path),
         address: {
