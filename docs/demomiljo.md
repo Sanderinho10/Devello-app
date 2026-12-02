@@ -73,5 +73,9 @@ CLI-en køyrer utan `extensions` i søkestien: skriv `extensions.gen_random_byte
 
 - `0057`, `0058`, `0059`, `0067` er køyrde i prod for hand (i SQL-editoren) og ikkje
   registrerte under sitt namn. Innhaldet finst i prod. Registrer dei ved høve.
-- `prisrad_bruk` fanst berre i prod og var opa for anon. Stengd med `0073`.
+- `prisrad_bruk` finst berre i prod (køyrd for hand frå den umerga branchen
+  `claude/laering-struktur-bruk`) og var opa for anon. `0073` stenger han.
+  Når den branchen blir merga, må migrasjonen hans få nytt nummer og sjølv gjere
+  `revoke execute ... from public, anon, authenticated` — elles blir funksjonen
+  oppretta open i demo og nye miljø, der `0073` alt er registrert som køyrd.
 - `supabase/seed.sql` er utdatert (adressefelt frå før `0017`). Bruk `seed-demo.sql`.
