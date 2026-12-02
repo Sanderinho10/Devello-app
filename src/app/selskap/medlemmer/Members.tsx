@@ -22,10 +22,13 @@ export function Members({
   members,
   invitations,
   isAdmin,
+  megId,
 }: {
   members: Member[];
   invitations: Invitation[];
   isAdmin: boolean;
+  /** Den innloggede. Alle kan rette sitt eget navn og nummer. */
+  megId: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -43,6 +46,32 @@ export function Members({
   const [sendt, setSendt] = useState(false);
   const [sender, setSender] = useState<string | null>(null);
   const [kopiert, setKopiert] = useState(false);
+  // Medlemmet som redigeres. Navnet og nummeret her er det kunden ser som
+  // avsender på tilbudene medlemmet lager.
+  const [rediger, setRediger] = useState<{ id: string; navn: string; telefon: string } | null>(null);
+  const [redigerFeil, setRedigerFeil] = useState<string | null>(null);
+
+  async function lagreMedlem(event: React.FormEvent) {
+    event.preventDefault();
+    if (!rediger) return;
+    setBusy(true);
+    setRedigerFeil(null);
+    try {
+      const res = await fetch(`/api/medlemmer/${rediger.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ full_name: rediger.navn, phone: rediger.telefon }),
+      });
+      const payload = await res.json();
+      if (!res.ok) throw new Error(payload.error ?? "Kunne ikke lagre");
+      setRediger(null);
+      router.refresh();
+    } catch (err) {
+      setRedigerFeil(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   function aapne() {
     setFornavn("");
@@ -170,6 +199,7 @@ export function Members({
             <tr>
               <th>Navn</th>
               <th>E-post</th>
+              <th>Telefon</th>
               <th>Rolle</th>
               <th>Status</th>
               <th aria-label="Handlinger" />
@@ -182,6 +212,7 @@ export function Members({
                   {member.full_name ? <strong>{member.full_name}</strong> : <span className="muted">Navn mangler</span>}
                 </td>
                 <td className="meta">{member.email}</td>
+                <td className="meta">{member.phone || <span className="muted">—</span>}</td>
                 <td className="meta">{USER_ROLE_LABELS[member.role]}</td>
                 <td className="meta">
                   {member.aldri_innlogga ? (
@@ -193,6 +224,18 @@ export function Members({
                   )}
                 </td>
                 <td className="handling">
+                  {(isAdmin || member.id === megId) && (
+                    <button
+                      type="button"
+                      className="button ghost"
+                      onClick={() => {
+                        setRedigerFeil(null);
+                        setRediger({ id: member.id, navn: member.full_name ?? "", telefon: member.phone ?? "" });
+                      }}
+                    >
+                      Rediger
+                    </button>
+                  )}
                   {isAdmin && member.aldri_innlogga && (
                     <button
                       type="button"
@@ -222,6 +265,7 @@ export function Members({
                 <tr key={invitation.id}>
                   <td className="hoved">{navn ? <strong>{navn}</strong> : <span className="muted">—</span>}</td>
                   <td className="meta">{invitation.email}</td>
+                  <td className="meta" />
                   <td className="meta">{USER_ROLE_LABELS[invitation.role]}</td>
                   <td className="meta">
                     <span className="pill utkast_klar" title={`Utløper ${formatDate(invitation.expires_at)}`}>
@@ -256,6 +300,51 @@ export function Members({
       <p className="tiny muted" style={{ margin: "10px 2px 0" }}>
         Administratorer styrer selskapet og inviterer. Standard bruker agentene.
       </p>
+
+      <Modal open={rediger !== null} onClose={() => !busy && setRediger(null)} title="Rediger medlem">
+        {rediger && (
+          <form onSubmit={lagreMedlem}>
+            {redigerFeil && <div className="banner error">{redigerFeil}</div>}
+
+            <div className="kontakt-panel ny-post-panel">
+              <label className="kontakt-rad">
+                <span className="kontakt-rad-etikett">Navn</span>
+                <input
+                  className="input"
+                  required
+                  autoFocus
+                  value={rediger.navn}
+                  onChange={(e) => setRediger({ ...rediger, navn: e.target.value })}
+                />
+              </label>
+              <label className="kontakt-rad">
+                <span className="kontakt-rad-etikett">Telefon</span>
+                <input
+                  className="input"
+                  type="tel"
+                  value={rediger.telefon}
+                  onChange={(e) => setRediger({ ...rediger, telefon: e.target.value })}
+                />
+              </label>
+              <div className="kontakt-rad">
+                <span />
+                <span className="hint" style={{ marginTop: -4 }}>
+                  Navn, e-post og telefon står som avsender på tilbudene medlemmet lager.
+                </span>
+              </div>
+            </div>
+
+            <div className="modal-actions">
+              <button type="button" className="button secondary" onClick={() => setRediger(null)} disabled={busy}>
+                Avbryt
+              </button>
+              <button className="button" type="submit" disabled={busy || !rediger.navn.trim()}>
+                {busy ? "Lagrer…" : "Lagre"}
+              </button>
+            </div>
+          </form>
+        )}
+      </Modal>
 
       <Modal open={open} onClose={() => !busy && setOpen(false)} title="Inviter medlem">
         <form onSubmit={invite}>

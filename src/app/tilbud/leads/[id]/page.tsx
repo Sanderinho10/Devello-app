@@ -6,7 +6,8 @@ import { Historikk } from "@/components/Historikk";
 import { hentAktivitet, type HistorikkPost } from "@/lib/aktivitet";
 import { hentSendteVersjoner } from "@/lib/drafts/historikk";
 import { harModul } from "@/lib/moduler";
-import { supabaseAdmin, supabaseServer } from "@/lib/supabase/server";
+import { brandMedAvsender } from "@/lib/drafts/avsender";
+import { currentSession, supabaseAdmin, supabaseServer } from "@/lib/supabase/server";
 import { vedleggFor, velgTilModell } from "@/lib/leads/vedlegg";
 import {
   formatDate,
@@ -92,6 +93,14 @@ export default async function LeadPage({
   // tilgang, så selskapet er sjekket.
   const versjoner = draft ? await hentSendteVersjoner(supabaseAdmin(), draft) : [];
 
+  // Avsenderen i forhåndsvisningen er den samme som i PDF-en: den som laget
+  // tilbudet, med firmaets profil rundt.
+  const session = await currentSession();
+  const brandMedSelger =
+    draft && session
+      ? await brandMedAvsender(supabaseAdmin(), { draftId: draft.id, fallbackUserId: session.userId, brand: brand ?? null })
+      : (brand ?? null);
+
   // Hvem gjorde hva. E-posten som kom inn er ikke noe noen gjorde, så den
   // står som første linje ut fra tidspunktet på leadet.
   const historikk: HistorikkPost[] = [
@@ -150,7 +159,7 @@ export default async function LeadPage({
           <DraftEditor
             lead={lead as Lead}
             draft={draft as Draft}
-            brand={brand ?? null}
+            brand={brandMedSelger}
             address={{
               line: company?.billing_address_line ?? null,
               postalCode: company?.billing_postal_code ?? null,

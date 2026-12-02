@@ -29,8 +29,19 @@ export default async function MedlemmerPage() {
 
   // Kven har aldri logga inn? Dei står som invitert, ikkje aktiv.
   const admin = supabaseAdmin();
+  // Telefonen hentes for seg, så siden virker også før migrasjon 0072.
+  const { data: telefoner } = await admin
+    .from("users")
+    .select("id, phone")
+    .in("id", (members ?? []).map((m) => m.id));
+  const telefon = new Map((telefoner ?? []).map((t) => [t.id as string, (t.phone as string | null) ?? null]));
+
   const medStatus: Member[] = await Promise.all(
-    (members ?? []).map(async (m) => ({ ...(m as Member), aldri_innlogga: !(await harLoggaInn(admin, m.id)) })),
+    (members ?? []).map(async (m) => ({
+      ...(m as Member),
+      phone: telefon.get(m.id) ?? null,
+      aldri_innlogga: !(await harLoggaInn(admin, m.id)),
+    })),
   );
 
   const me = (members ?? []).find((member) => member.id === session!.userId);
@@ -47,6 +58,7 @@ export default async function MedlemmerPage() {
         members={medStatus}
         invitations={(invitations ?? []) as Invitation[]}
         isAdmin={me?.role === "admin"}
+        megId={session!.userId}
       />
     </>
   );
