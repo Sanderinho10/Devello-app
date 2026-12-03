@@ -69,6 +69,13 @@ Nullstille seed (idempotent): `npx supabase db query --linked -f supabase/seed-d
 CLI v3 køyrer mot lokal stack som standard — bruk `--remote` for det lenka prosjektet.
 CLI-en køyrer utan `extensions` i søkestien: skriv `extensions.gen_random_bytes(…)` osb.
 
+**Nye funksjonar er opne som standard.** Supabase gir `anon` og `authenticated`
+eigne grantar på kvar ny funksjon i `public`, i tillegg til PUBLIC. `revoke ... from public`
+aleine stenger difor ingenting (det var feilen bak `0073` og `0074`). Kvar migrasjon
+som lagar ein funksjon skal ha
+`revoke execute on function … from public, anon, authenticated`, og så
+`grant execute … to authenticated` berre om han skal brukast i RLS eller av innlogga brukarar.
+
 ## Kjende avvik mellom repo og prod (2026-12-02)
 
 - `0057`, `0058`, `0059`, `0067` er køyrde i prod for hand (i SQL-editoren) og ikkje
@@ -78,9 +85,4 @@ CLI-en køyrer utan `extensions` i søkestien: skriv `extensions.gen_random_byte
   Når den branchen blir merga, må migrasjonen hans få nytt nummer og sjølv gjere
   `revoke execute ... from public, anon, authenticated` — elles blir funksjonen
   oppretta open i demo og nye miljø, der `0073` alt er registrert som køyrd.
-- Frå `0074`: nye funksjonar som blir laga i `public` får ikkje lenger `execute`
-  til `anon` og `authenticated` av seg sjølv. Ein funksjon som skal brukast i
-  RLS-policyar eller kallast av innlogga brukarar må ha
-  `grant execute ... to authenticated` i sin eigen migrasjon. Alt anna er
-  berre for service role.
 - `supabase/seed.sql` er utdatert (adressefelt frå før `0017`). Bruk `seed-demo.sql`.
