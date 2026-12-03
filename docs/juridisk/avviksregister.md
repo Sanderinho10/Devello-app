@@ -8,7 +8,7 @@ Ny oppføring: neste nummer, same felt. Lukka avvik blir ståande.
 |---|---|---|---|---|
 | 2026-001 | 2026-12-02 | `sok_referanser` og `prisrad_bruk` var opne for `anon`/`authenticated` | Lukka 2026-12-03 | Sander |
 | 2026-002 | 2026-12-03 | Ingen databehandlaravtale med Star Elektro AS | Ope | Noah |
-| 2026-003 | 2026-12-03 | Rotårsak til 2026-001: nye funksjonar i `public` får automatisk tilgang for `anon`/`authenticated` | Ope (`0075`) | Sander |
+| 2026-003 | 2026-12-03 | Rotårsak til 2026-001: nye funksjonar i `public` får automatisk tilgang for `anon`/`authenticated` | Lukka med `0075` | Sander |
 
 ---
 

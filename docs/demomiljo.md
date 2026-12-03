@@ -69,12 +69,15 @@ Nullstille seed (idempotent): `npx supabase db query --linked -f supabase/seed-d
 CLI v3 køyrer mot lokal stack som standard — bruk `--remote` for det lenka prosjektet.
 CLI-en køyrer utan `extensions` i søkestien: skriv `extensions.gen_random_bytes(…)` osb.
 
-**Nye funksjonar er opne som standard.** Supabase gir `anon` og `authenticated`
-eigne grantar på kvar ny funksjon i `public`, i tillegg til PUBLIC. `revoke ... from public`
-aleine stenger difor ingenting (det var feilen bak `0073` og `0074`). Kvar migrasjon
-som lagar ein funksjon skal ha
-`revoke execute on function … from public, anon, authenticated`, og så
-`grant execute … to authenticated` berre om han skal brukast i RLS eller av innlogga brukarar.
+**Nye funksjonar er stengde som standard (frå `0075`).** Ein funksjon som postgres lagar
+får ikkje lenger `execute` til `anon`, `authenticated` eller PUBLIC av seg sjølv — berre
+`service_role` og eigaren. Det gjeld `public`, og PUBLIC-delen gjeld alle skjema.
+- Skal funksjonen brukast i RLS-policyar eller kallast av innlogga brukarar:
+  `grant execute on function … to authenticated` i same migrasjon. Gløymer du det, feilar
+  RLS-lesinga med «permission denied for function» — test i demo.
+- Triggerfunksjonar og funksjonar som berre service role kallar treng ingen grant.
+- Funksjonar som fanst før `0075` er urørte. `drop` + `create` gir ny funksjon med ny standard.
+- Utvidingar eigd av `supabase_admin` følgjer framleis Supabase sin standard (opne).
 
 ## Kjende avvik mellom repo og prod (2026-12-02)
 
