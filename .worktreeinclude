@@ -1,0 +1,4 @@
+# Gitignorerte filer Claude Code kopierer inn i kvar nye worktree (gitignore-syntaks).
+# Trengst for parallelle trådar i Projects: utan .env.local manglar demo-tilkoplinga.
+# Fila blir kopiert, aldri lesen av agentane (vern-hooken stengjer .env*).
+.env.local
