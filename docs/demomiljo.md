@@ -78,9 +78,10 @@ berre `service_role` og eigaren.
   som innlogga brukarar treff. Gløymer du det, feilar spørjinga med
   «permission denied for function» — test i demo.
 - Triggerfunksjonar og funksjonar som berre service role kallar treng ingen grant.
-- PUBLIC-delen gjeld alle skjema, ikkje berre `public`. I eit anna skjema får berre eigaren
-  `execute`: der må òg `service_role` ha eigen grant, og ein auth-hook må ha
-  `grant execute … to supabase_auth_admin`.
+- PUBLIC-delen gjeld alle skjema, ikkje berre `public`. I eit nytt, eige skjema får berre
+  eigaren `execute`: der må òg `service_role` ha eigen grant. Supabase sine eigne skjema
+  (t.d. `storage`) har eigne standardar som `0075` ikkje rører.
+- Ein auth-hook må ha `grant execute … to supabase_auth_admin`, uansett skjema.
 - Funksjonar som fanst før `0075` er urørte. `drop` + `create` gir ny funksjon med ny standard,
   så ein RLS-hjelpar som blir laga på nytt må få granten sin att.
 - Utvidingar eigd av `supabase_admin` følgjer framleis Supabase sin standard (opne). Installer
@@ -96,4 +97,6 @@ berre `service_role` og eigaren.
   `claude/laering-struktur-bruk`) og var opa for anon. `0073` stenger han.
   Når den branchen blir merga, må migrasjonen hans få nytt nummer etter `0075`. Då er
   funksjonen stengd som standard, og branchen sin eigen `grant execute … to service_role` held.
+- `0075` er køyrd i prod for hand (SQL-editoren, 2026-12-03) og er ikkje registrert i
+  migrasjonslista der. Innhaldet finst i prod. Registrer han ved høve, saman med dei over.
 - `supabase/seed.sql` er utdatert (adressefelt frå før `0017`). Bruk `seed-demo.sql`.

@@ -8,7 +8,7 @@ Ny oppføring: neste nummer, same felt. Lukka avvik blir ståande.
 |---|---|---|---|---|
 | 2026-001 | 2026-12-02 | `sok_referanser` og `prisrad_bruk` var opne for `anon`/`authenticated` | Lukka 2026-12-03 | Sander |
 | 2026-002 | 2026-12-03 | Ingen databehandlaravtale med Star Elektro AS | Ope | Noah |
-| 2026-003 | 2026-12-03 | Rotårsak til 2026-001: nye funksjonar i `public` får automatisk tilgang for `anon`/`authenticated` | Ope (`0075`) | Sander |
+| 2026-003 | 2026-12-03 | Rotårsak til 2026-001: nye funksjonar i `public` får automatisk tilgang for `anon`/`authenticated` | Lukka 2026-12-03 | Sander |
 
 ---
 
@@ -53,6 +53,14 @@ Ny oppføring: neste nummer, same felt. Lukka avvik blir ståande.
   funksjonar er stengde til dei blir opna med vilje: (1) `anon` og `authenticated` ut av
   standarden i `public`, (2) PUBLIC ut av `postgres` sin globale standard, som gjeld alle
   skjema. Funksjonar som finst er urørte. Gjennom `/utvikle`-flyten.
+- **Lukka:** 2026-12-03. `0075` køyrd i Devello Demo (CLI) og i prod for hand i
+  SQL-editoren av Sander. Verifisert i prod kl. 22:35: `postgres` sin funksjonsstandard er
+  globalt berre eigaren og i `public` eigar + `service_role`. Tilgangane på alle 3 491
+  eksisterande funksjonar er uendra (same hash før og etter), standarden for tabellar og
+  sekvensar er uendra, og `auth_company_id()` verkar for innlogga brukarar. I demo er det
+  prøvd at ein ny `SECURITY DEFINER`-funksjon utan grant blir nekta for `anon` og
+  `authenticated` (42501) og verkar for `service_role`.
+- **Blir «Attende»-kommandoane i `0075` nokon gong køyrde, er avviket ope att.**
 - **Står att:** funksjonar `supabase_admin` lagar i `public` (utvidingar, i dag `pg_trgm`)
   blir framleis oppretta opne — den standarden kan ikkje `postgres` endre. Standarden for
   tabellar og sekvensar er uendra (RLS er sperra der).
