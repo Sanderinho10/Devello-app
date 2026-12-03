@@ -78,4 +78,9 @@ CLI-en køyrer utan `extensions` i søkestien: skriv `extensions.gen_random_byte
   Når den branchen blir merga, må migrasjonen hans få nytt nummer og sjølv gjere
   `revoke execute ... from public, anon, authenticated` — elles blir funksjonen
   oppretta open i demo og nye miljø, der `0073` alt er registrert som køyrd.
+- Frå `0074`: nye funksjonar som blir laga i `public` får ikkje lenger `execute`
+  til `anon` og `authenticated` av seg sjølv. Ein funksjon som skal brukast i
+  RLS-policyar eller kallast av innlogga brukarar må ha
+  `grant execute ... to authenticated` i sin eigen migrasjon. Alt anna er
+  berre for service role.
 - `supabase/seed.sql` er utdatert (adressefelt frå før `0017`). Bruk `seed-demo.sql`.
