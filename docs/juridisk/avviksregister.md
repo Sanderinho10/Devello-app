@@ -8,7 +8,7 @@ Ny oppføring: neste nummer, same felt. Lukka avvik blir ståande.
 |---|---|---|---|---|
 | 2026-001 | 2026-12-02 | `sok_referanser` og `prisrad_bruk` var opne for `anon`/`authenticated` | Lukka 2026-12-03 | Sander |
 | 2026-002 | 2026-12-03 | Ingen databehandlaravtale med Star Elektro AS | Ope | Noah |
-| 2026-003 | 2026-12-03 | Rotårsak til 2026-001: nye funksjonar i `public` får automatisk tilgang for `anon`/`authenticated` | Lukka med `0075` | Sander |
+| 2026-003 | 2026-12-03 | Rotårsak til 2026-001: nye funksjonar i `public` får automatisk tilgang for `anon`/`authenticated` | Ope (`0075`) | Sander |
 
 ---
 
@@ -49,5 +49,10 @@ Ny oppføring: neste nummer, same felt. Lukka avvik blir ståande.
 - **Kva:** Supabase gir `anon` og `authenticated` `execute` på nye funksjonar i `public`.
   Migrasjonane har berre gjort `revoke … from public`. Ein ny `SECURITY DEFINER`-funksjon
   blir difor open frå start, slik 2026-001 oppstod.
-- **Tiltak:** `0075` endrar standardtilgangane i `public`, så nye funksjonar er stengde til
-  dei blir opna med vilje. Gjennom `/utvikle`-flyten.
+- **Tiltak:** `0075` endrar standardtilgangane for funksjonar `postgres` lagar, så nye
+  funksjonar er stengde til dei blir opna med vilje: (1) `anon` og `authenticated` ut av
+  standarden i `public`, (2) PUBLIC ut av `postgres` sin globale standard, som gjeld alle
+  skjema. Funksjonar som finst er urørte. Gjennom `/utvikle`-flyten.
+- **Står att:** funksjonar `supabase_admin` lagar i `public` (utvidingar, i dag `pg_trgm`)
+  blir framleis oppretta opne — den standarden kan ikkje `postgres` endre. Standarden for
+  tabellar og sekvensar er uendra (RLS er sperra der).

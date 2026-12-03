@@ -30,6 +30,10 @@
 -- eller kallast av innlogga brukarar må ha grant execute to authenticated i sin
 -- eigen migrasjon. Triggerfunksjonar treng ingen grant. Sjå docs/demomiljo.md.
 --
+-- Attende: alter default privileges for role postgres grant execute on
+-- functions to public, og alter default privileges for role postgres in schema
+-- public grant execute on functions to anon, authenticated.
+--
 -- Kan køyrast fleire gonger. Ingen semikolon i tekstane.
 
 alter default privileges for role postgres in schema public
