@@ -26,3 +26,6 @@ prover/*
 supabase/.temp/
 test-results/
 playwright-report/
+
+# Revisjon: mellombelse måleskript
+docs/revisjon/funn/tmp/
