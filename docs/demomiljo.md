@@ -69,12 +69,25 @@ Nullstille seed (idempotent): `npx supabase db query --linked -f supabase/seed-d
 CLI v3 køyrer mot lokal stack som standard — bruk `--remote` for det lenka prosjektet.
 CLI-en køyrer utan `extensions` i søkestien: skriv `extensions.gen_random_bytes(…)` osb.
 
-**Nye funksjonar er opne som standard.** Supabase gir `anon` og `authenticated`
-eigne grantar på kvar ny funksjon i `public`, i tillegg til PUBLIC. `revoke ... from public`
-aleine stenger difor ingenting (det var feilen bak `0073` og `0074`). Kvar migrasjon
-som lagar ein funksjon skal ha
-`revoke execute on function … from public, anon, authenticated`, og så
-`grant execute … to authenticated` berre om han skal brukast i RLS eller av innlogga brukarar.
+**Nye funksjonar er stengde som standard (frå `0075`).** Ein funksjon som postgres lagar
+i `public` får ikkje lenger `execute` til `anon`, `authenticated` eller PUBLIC av seg sjølv —
+berre `service_role` og eigaren.
+- Skal innlogga brukarar nå funksjonen, må migrasjonen ha
+  `grant execute on function … to authenticated`. Det gjeld RLS-policyar og direkte kall, og
+  òg når funksjonen står i ein kolonne-default, ein check, ei generert kolonne eller eit view
+  som innlogga brukarar treff. Gløymer du det, feilar spørjinga med
+  «permission denied for function» — test i demo.
+- Triggerfunksjonar og funksjonar som berre service role kallar treng ingen grant.
+- PUBLIC-delen gjeld alle skjema, ikkje berre `public`. I eit nytt, eige skjema får berre
+  eigaren `execute`: der må òg `service_role` ha eigen grant. Supabase sine eigne skjema
+  (t.d. `storage`) har eigne standardar som `0075` ikkje rører.
+- Ein auth-hook må ha `grant execute … to supabase_auth_admin`, uansett skjema.
+- Funksjonar som fanst før `0075` er urørte. `drop` + `create` gir ny funksjon med ny standard,
+  så ein RLS-hjelpar som blir laga på nytt må få granten sin att.
+- Utvidingar eigd av `supabase_admin` følgjer framleis Supabase sin standard (opne). Installer
+  utvidingar `with schema extensions`, aldri i `public`.
+- Attende: `alter default privileges for role postgres grant execute on functions to public`
+  og `alter default privileges for role postgres in schema public grant execute on functions to anon, authenticated`.
 
 ## Kjende avvik mellom repo og prod (2026-12-02)
 
@@ -82,7 +95,8 @@ som lagar ein funksjon skal ha
   registrerte under sitt namn. Innhaldet finst i prod. Registrer dei ved høve.
 - `prisrad_bruk` finst berre i prod (køyrd for hand frå den umerga branchen
   `claude/laering-struktur-bruk`) og var opa for anon. `0073` stenger han.
-  Når den branchen blir merga, må migrasjonen hans få nytt nummer og sjølv gjere
-  `revoke execute ... from public, anon, authenticated` — elles blir funksjonen
-  oppretta open i demo og nye miljø, der `0073` alt er registrert som køyrd.
+  Når den branchen blir merga, må migrasjonen hans få nytt nummer etter `0075`. Då er
+  funksjonen stengd som standard, og branchen sin eigen `grant execute … to service_role` held.
+- `0075` er køyrd i prod for hand (SQL-editoren, 2026-12-03) og er ikkje registrert i
+  migrasjonslista der. Innhaldet finst i prod. Registrer han ved høve, saman med dei over.
 - `supabase/seed.sql` er utdatert (adressefelt frå før `0017`). Bruk `seed-demo.sql`.
