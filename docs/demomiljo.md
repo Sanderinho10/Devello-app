@@ -89,10 +89,10 @@ berre `service_role` og eigaren.
 - Attende: `alter default privileges for role postgres grant execute on functions to public`
   og `alter default privileges for role postgres in schema public grant execute on functions to anon, authenticated`.
 
-## Kjende avvik mellom repo og prod (2026-12-05)
+## Kjende avvik mellom repo og prod (2026-12-02)
 
 - `0057`, `0058`, `0059`, `0067` og `0075` blei køyrde i prod for hand (i SQL-editoren) og
-  registrerte i migrasjonslista etterpå. Dei ligg difor sist i lista der (versjon
+  registrerte i migrasjonslista etterpå. Dei ligg difor etter `0074` i lista der (versjon
   `20261203223001`–`20261203223005`), ikkje i nummerrekkjefølgje.
 - `prisrad_bruk` finst berre i prod (køyrd for hand frå den umerga branchen
   `claude/laering-struktur-bruk`) og var opa for anon. `0073` stenger han.
