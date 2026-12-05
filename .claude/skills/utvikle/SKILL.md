@@ -136,7 +136,22 @@ for «ja, prod». Rekkjefølgja er alltid den som er verifisert i demo:
 1. **Migrasjonar:** sjekk `list_migrations` (prod) at ho ikkje alt er køyrd. Køyr med
    Supabase MCP `apply_migration` (`project_id: ufzpqztolqxcaumkipfk`, `name` = filnamnet
    utan `.sql`, `query` = filinnhaldet). Éi om gongen, i rekkjefølgje.
-2. **Verifiser skjemaet** med lesande SQL (kolonnar/funksjonar finst).
+   **Blir `apply_migration` mot prod stoppa** (tryggleikssjekken i auto mode, eller nei i
+   boksen): ikkje prøv på nytt med eit anna verktøy. Gi Sander éin SQL-blokk til
+   SQL-editoren i prod, som køyrer migrasjonen **og** registrerer han i same transaksjon —
+   ein migrasjon køyrd utan registrering ser ut som han manglar i prod for alle sjekkar:
+   ```sql
+   begin;
+   -- heile innhaldet i supabase/migrations/NNNN_namn.sql her
+   insert into supabase_migrations.schema_migrations (version, name)
+   values (to_char(now() at time zone 'utc', 'YYYYMMDDHH24MISS'), 'NNNN_namn')
+   on conflict (version) do nothing;
+   commit;
+   ```
+   Inneheld migrasjonen `concurrently` (kan ikkje køyre i transaksjon): ta `begin`/`commit`
+   bort og registreringa som eiga spørjing etterpå.
+2. **Verifiser skjemaet** med lesande SQL (kolonnar/funksjonar finst) **og** at namnet står i
+   `list_migrations` (prod). Manglar registreringa: gi Sander `insert`-linja over.
 3. **Merge PR-en** (GitHub). Railway deployer prod-branchen (`claude/tilbudsagent-produktbyggspec-v2-xj6tvj`, standardbranchen på GitHub) til app.devello.no.
 4. **Nye miljøvariablar** i Railway: be Sander leggje dei inn — du ser dei aldri.
 5. **Etterkontroll:** Railway-loggar (`railway logs`) og lesande SQL. Feil → sei frå
