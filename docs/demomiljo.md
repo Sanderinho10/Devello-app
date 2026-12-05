@@ -89,14 +89,13 @@ berre `service_role` og eigaren.
 - Attende: `alter default privileges for role postgres grant execute on functions to public`
   og `alter default privileges for role postgres in schema public grant execute on functions to anon, authenticated`.
 
-## Kjende avvik mellom repo og prod (2026-12-02)
+## Kjende avvik mellom repo og prod (2026-12-05)
 
-- `0057`, `0058`, `0059`, `0067` er køyrde i prod for hand (i SQL-editoren) og ikkje
-  registrerte under sitt namn. Innhaldet finst i prod. Registrer dei ved høve.
+- `0057`, `0058`, `0059`, `0067` og `0075` blei køyrde i prod for hand (i SQL-editoren) og
+  registrerte i migrasjonslista etterpå. Dei ligg difor sist i lista der (versjon
+  `20261203223001`–`20261203223005`), ikkje i nummerrekkjefølgje.
 - `prisrad_bruk` finst berre i prod (køyrd for hand frå den umerga branchen
   `claude/laering-struktur-bruk`) og var opa for anon. `0073` stenger han.
   Når den branchen blir merga, må migrasjonen hans få nytt nummer etter `0075`. Då er
   funksjonen stengd som standard, og branchen sin eigen `grant execute … to service_role` held.
-- `0075` er køyrd i prod for hand (SQL-editoren, 2026-12-03) og er ikkje registrert i
-  migrasjonslista der. Innhaldet finst i prod. Registrer han ved høve, saman med dei over.
 - `supabase/seed.sql` er utdatert (adressefelt frå før `0017`). Bruk `seed-demo.sql`.
