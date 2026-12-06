@@ -71,7 +71,58 @@ export function erLesSql(q) {
   const f = (u.split(/\s+/)[0] || "").toLowerCase();
   if (!["select", "with", "explain", "show", "table", "values"].includes(f)) return false;
   return !/\b(insert|update|delete|drop|alter|create|grant|revoke|truncate|call|do|copy|merge|into|set\s+role|lock|refresh|comment|vacuum|reindex)\b/i.test(u)
-      && !/\b(set_config|setval|nextval|pg_terminate_backend|net\.http_\w+|dblink|cron\.\w+|lo_\w+)\s*\(/i.test(u);
+      && !/\b(set_config|setval|nextval|pg_terminate_backend|net\.http_\w+|dblink|cron\.\w+|lo_\w+)\s*\(/i.test(u)
+      && kunTryggeFunksjonar(u);
+}
+
+// Ein SELECT kan skrive: `select public.lag_noko(…)` køyrer ein funksjon som kan
+// gjere INSERT/UPDATE. Difor: berre innebygde lesefunksjonar og katalogfunksjonar
+// tel som lesing. Alle andre funksjonskall (særleg `public.*`) ⇒ ikkje les-SQL ⇒
+// «ask» mot prod. (Lærdom frå KP-revisjonen 2026-12-05, R1.)
+const SQL_ORD_FØR_PARENTES = new Set([
+  "select", "with", "as", "in", "exists", "values", "any", "all", "some", "over", "filter", "within",
+  "and", "or", "not", "on", "using", "from", "join", "where", "having", "by", "is", "array", "row",
+  "case", "when", "then", "else", "end", "between", "like", "ilike", "similar", "lateral", "union",
+  "intersect", "except", "returning", "limit", "offset", "distinct", "group", "order", "partition",
+  "numeric", "decimal", "varchar", "char", "character", "timestamp", "timestamptz", "time", "interval",
+  "bit", "float", "double", "precision", "recursive", "materialized",
+]);
+const TRYGGE_FUNKSJONAR = new Set([
+  // aggregat og vindauge
+  "count", "sum", "avg", "min", "max", "bool_or", "bool_and", "every", "string_agg", "array_agg",
+  "json_agg", "jsonb_agg", "json_object_agg", "jsonb_object_agg", "row_number", "rank", "dense_rank",
+  "lag", "lead", "first_value", "last_value", "percentile_cont", "percentile_disc", "stddev", "variance",
+  // skalar
+  "coalesce", "nullif", "greatest", "least", "cast", "lower", "upper", "length", "char_length",
+  "left", "right", "substr", "substring", "position", "strpos", "replace", "trim", "btrim", "ltrim",
+  "rtrim", "split_part", "concat", "concat_ws", "format", "regexp_replace", "regexp_match",
+  "regexp_matches", "regexp_split_to_array", "md5", "encode", "decode", "abs", "round", "ceil",
+  "floor", "trunc", "mod", "power", "sqrt", "random", "now", "current_date", "current_timestamp",
+  "clock_timestamp", "date_trunc", "date_part", "extract", "age", "to_char", "to_date",
+  "to_timestamp", "to_number", "make_interval", "generate_series", "unnest", "array_length",
+  "array_to_string", "string_to_array", "array_position", "cardinality", "jsonb_build_object",
+  "json_build_object", "jsonb_build_array", "jsonb_array_elements", "jsonb_array_elements_text",
+  "jsonb_each", "jsonb_object_keys", "jsonb_typeof", "jsonb_array_length", "to_jsonb", "to_json",
+  "row_to_json", "jsonb_pretty", "octet_length", "quote_ident", "quote_literal",
+  // katalog og tilgang
+  "has_function_privilege", "has_table_privilege", "has_column_privilege", "has_schema_privilege",
+  "has_any_column_privilege", "has_database_privilege", "obj_description", "col_description",
+  "format_type", "current_setting", "current_user", "session_user", "version", "array_upper",
+  "array_lower", "uid", "jwt", "role",
+]);
+const UTRYGGE_PG = /^pg_(terminate_backend|cancel_backend|reload_conf|rotate_logfile|switch_wal|create_\w+|drop_\w+|advisory\w*|try_advisory\w*|notify|sleep\w*|stat_reset\w*|stat_statements_reset|file_write|promote|replication\w*|logical\w*|import_system_collations|read_file|read_binary_file|ls_dir|stat_file)$/i;
+
+export function kunTryggeFunksjonar(u) {
+  for (const m of String(u).matchAll(/((?:"?[a-z_][\w$]*"?\s*\.\s*)?"?[a-z_][\w$]*"?)\s*\(/gi)) {
+    if (/\bas\s*$/i.test(u.slice(0, m.index))) continue; // alias med kolonneliste: `as k(a, b)`
+    const full = m[1].replace(/["\s]/g, "").toLowerCase();
+    const [skjema, namn] = full.includes(".") ? full.split(".", 2) : ["", full];
+    if (!skjema && SQL_ORD_FØR_PARENTES.has(namn)) continue;
+    if (skjema === "auth" && ["uid", "jwt", "role"].includes(namn)) continue;
+    if ((skjema === "" || skjema === "pg_catalog") && (TRYGGE_FUNKSJONAR.has(namn) || (/^pg_/.test(namn) && !UTRYGGE_PG.test(namn)))) continue;
+    return false;
+  }
+  return true;
 }
 
 // ---------- MCP -------------------------------------------------------------
@@ -284,6 +335,13 @@ export function sjolvtest(rot) {
     T("mcp__supabase__execute_sql", { project_id: P, query: "update orders set status='x'" }, "ask"),
     T("mcp__supabase__execute_sql", { project_id: D, query: "delete from leads where id is null" }, null),
     T("mcp__supabase__execute_sql", { project_id: D, query: "select * from vault.decrypted_secrets" }, "deny"),
+    T("mcp__supabase__execute_sql", { project_id: P, query: "select public.lag_tilbodsnummer(1)" }, "ask"),
+    T("mcp__supabase__execute_sql", { project_id: P, query: "select * from public.ordrar where id = public.neste_id()" }, "ask"),
+    T("mcp__supabase__execute_sql", { project_id: P, query: "select ukjend_funksjon()" }, "ask"),
+    T("mcp__supabase__execute_sql", { project_id: P, query: "select pg_terminate_backend(1)" }, "ask"),
+    T("mcp__supabase__execute_sql", { project_id: P, query: "select p.proname, has_function_privilege('anon', p.oid, 'execute'), pg_get_functiondef(p.oid) from pg_proc p" }, null),
+    T("mcp__supabase__execute_sql", { project_id: P, query: "select relname, pg_size_pretty(pg_total_relation_size(relid)), round(x::numeric(10,2), 1) from pg_stat_user_tables where exists (select 1) and relname in ('a')" }, null),
+    T("mcp__supabase__execute_sql", { project_id: D, query: "select public.lag_tilbodsnummer(1)" }, null),
     T("mcp__supabase__create_project", { name: "x" }, "ask"),
     T("mcp__supabase__list_tables", { project_id: P }, null),
     T("mcp__Gmail__send_message", {}, "deny"),

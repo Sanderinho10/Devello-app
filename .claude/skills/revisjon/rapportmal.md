@@ -17,6 +17,12 @@ roller, tokens og AI.>
 **Funn:** <N> (<K> kritisk · <H> høg · <M> middels · <L> låg · <I> info) ·
 **Kontroll:** <B> bekrefta · <A> avvist · <U> usikre · **Nye sidan sist:** <X>
 
+## Gjer no — Sander-steg utan kode (ingen bolk)
+
+| # | Kva | Kvifor | Funn |
+|---|-----|--------|------|
+| S1 | … | … | T-… |
+
 ## Topp 10 (etter alvor × effekt / innsats)
 
 | # | ID | Tittel | Alvor | Kontroll | Innsats | VERN | Bolk |

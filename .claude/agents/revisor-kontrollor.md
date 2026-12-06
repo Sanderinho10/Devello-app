@@ -34,7 +34,10 @@ eitt svar per funn i formatet nedst.
      data, montørappen sin kontrakt i `docs/montorapp-api.md`, nattjobben)?
 3. Reproduser når det er trygt:
    - Prod: berre GET/`SELECT` — PostgREST som anonym med anon-nøkkelen frå
-     Supabase MCP `get_publishable_keys`, katalog-SQL via MCP.
+     Supabase MCP `get_publishable_keys`, katalog-SQL via MCP. **Aldri `select public.<funksjon>(…)`
+     mot prod** — ein funksjon kan skrive sjølv om kallet ser ut som lesing. Les funksjonen
+     med `pg_get_functiondef` og vurder han på koden.
+   - Skrivande SQL i demo: inne i `begin; … rollback;` så demo-dataa står urørte.
    - Alt som krev innlogging eller skriving: demo (`tkhgyvgkfaxcjcurtgqz`) med
      `npm run dev` lokalt og demo-brukarane. Sjekk `node scripts/sjekk-miljo.mjs` fyrst.
    - **Aldri** skrivande kall mot prod, POGO prod, Boligmappa, Graph eller grossist.
@@ -48,6 +51,7 @@ eitt svar per funn i formatet nedst.
 Vedtak: BEKREFTA | AVVIST | USIKKER
 Alvor: <spesialisten sitt> → <ditt>
 Grunngjeving: <3–8 linjer; kva du sjekka, kva du fann>
+Reprodusert: ja (kvar) | nei — <kvifor>        Tal: målt | estimat | –
 Kompenserande kontroll: <ja: kva og kvar (fil:linje) | nei>
 Merknad til fiks: <ok | endra tilråding: … | åtvaring: …>
 ```

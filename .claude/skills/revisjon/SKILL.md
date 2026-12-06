@@ -42,8 +42,10 @@ Modus frå argument: `$ARGUMENTS` (tomt = `full`).
    komplett VERN-linje, (b) Sander svara ja til bolken eller «alt», og (c) svaret er
    loggført i `STATUS.md` (fase 3b). Du kan LESE og ANALYSERE alt.
 5. **Prod er read-only for revisjonen.** Ingen skrivande MCP-kall, ingen `apply_migration`,
-   ingen POST mot app.devello.no eller integrasjonane sine prod-API. Skrivande reproduksjon
-   skjer i Devello Demo med Demo Elektro AS.
+   ingen POST mot app.devello.no eller integrasjonane sine prod-API. **Ein `SELECT` som kallar
+   ein app-funksjon (`select public.noko(…)`) er ikkje lesing** — funksjonen kan skrive. Slike
+   kall skjer aldri mot prod; les funksjonen med `pg_get_functiondef` i staden. Skrivande
+   reproduksjon skjer i Devello Demo med Demo Elektro AS, inne i `begin; … rollback;` der det går.
 6. **Alt du skriv til repoet skal overleve ein ny køyring.** Funn har stabile ID-ar,
    `STATUS.md` er fasit, og ein ny `/revisjon` rapporterer *kva som er nytt sidan sist*.
 7. **Revisor-pakka og agentflyten er sjølv i scope.** `.claude/**` får same blikk.
@@ -102,12 +104,24 @@ Start **i same melding**:
 - `revisor-kodekvalitet` → `docs/revisjon/funn/<dato>-kodekvalitet.md`
 
 Gi kvar: dato, sti til baseline, modus, og at `STATUS.md` finst. Dei skriv **berre** si
-funn-fil (og del-filer). Sjekk at del-filer er slått saman. Commit.
+funn-fil (og del-filer).
+
+Når alle er ferdige: slå saman del-filene i hovudfila per domene og `git rm` del-filene.
+Slå deretter saman **dublettar på tvers av domene** (same rotårsak funnen av to spesialistar →
+éin ID, dei andre blir «sjå <ID>»). Fase 2 skal ikkje kontrollere same feil to gonger. Commit.
+
+**Bruksgrense:** stoppar økta midt i ein fase, commit det som finst
+(`chore(revisjon): delfunn fase N (uferdig)`). Ved «fortset» les du funn-filene og startar
+berre det som manglar.
 
 ## Fase 2 — Kontroll
 
-For **kvart** funn med alvor Kritisk eller Høg: éin `revisor-kontrollor` per funn
-(parallelt, inntil 6 om gongen). Middels: éin per 5 funn. Låg/Info: «ukontrollert».
+- **Kritisk:** éin `revisor-kontrollor` per funn (parallelt, inntil 6 om gongen).
+- **Høg:** éin kontrollør per gruppe på inntil 4 funn i same område. Høge funn som byggjer på
+  eit estimat (ikkje måling) blir kontrollerte som Høg, ikkje nedgraderte på førehand.
+- **Middels:** éin per 5 funn — men berre dei som skal inn i ein fiks-bolk. Eit ukontrollert
+  Middels-funn som rører ei VERN-fil kan ikkje vere med i ein fiks-bolk.
+- **Låg/Info:** «ukontrollert», og blir ikkje fiksa i denne runden utan at Sander ber om det.
 Kontrolløren prøver å **motbevise** funnet og svarar `BEKREFTA` / `AVVIST` / `USIKKER`
 med justert alvor. Oppdater funn-fila. AVVIST blir ståande med grunngjeving. Commit.
 
@@ -127,6 +141,10 @@ med justert alvor. Oppdater funn-fila. AVVIST blir ståande med grunngjeving. Co
 **Bolk R** med eksakt diff. Tillegg i sjekklister/dokumentasjon gjer granskaren direkte.
 
 ## Fase 3 — Rapport → STOPP
+
+Skil i rapporten mellom **bolkar** (kode, krev godkjenning) og **Sander-steg** (S1, S2, … —
+ting berre Sander kan gjere utan kode: rotere nøklar, slette ting i dashbord, sjekke loggar
+hos Railway/Microsoft/POGO, juridiske avklaringar). Det som hastar, står øvst.
 
 `docs/revisjon/RAPPORT-<dato>.md` etter `rapportmal.md`. Oppdater `STATUS.md` og `LOGG.md`.
 Commit, push `revisjon/<dato>`, og opprett **docs-PR** «Revisjon <dato> — rapport» mot
@@ -180,6 +198,7 @@ Bevis:
     <sitert kode / SQL / utskrift — ordrett, hemmelegheiter erstatta med [REDIGERT]>
 Problem: <kvifor dette er gale, kva som kan skje, for kven>
 Reproduksjon/utnytting: <steg ein kontrollør kan følgje — utan å skrive til prod>
+Reprodusert: ja (demo/prod-les) | nei — <kvifor>        Tal: målt | estimat | –
 Tilrådd fiks: <konkret; fil og tilnærming>
 Innsats: S | M | L        VERN: ja (<filer>) | nei        Kontroll: (fase 2)
 ```
