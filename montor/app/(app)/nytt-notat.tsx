@@ -1,13 +1,12 @@
 import * as ImagePicker from "expo-image-picker";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { DEMO } from "@/lib/demo";
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Banner, Felt, Knapp } from "@/components/ui";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { ArkInnhold, Banner, Felt, Knapp, SkjemaArk, useArk } from "@/components/ui";
 import { komprimerOgLagre, slettLokalt, type LagretBilete } from "@/lib/bilete";
 import { kvitter } from "@/lib/kvittering";
-import { farge, marg, radius, skrift } from "@/lib/tema";
+import { farge, radius, skrift } from "@/lib/tema";
 import { leggTil, nyClientId } from "@/lib/utboks/db";
 import { kjoer } from "@/lib/utboks/motor";
 
@@ -19,8 +18,7 @@ const MAKS_BILDER = 5;
  */
 export default function NyttNotat() {
   const { ordre: ordreId = "" } = useLocalSearchParams<{ ordre: string }>();
-  const router = useRouter();
-  const inn = useSafeAreaInsets();
+  const ark = useArk();
   const [tekst, setTekst] = useState("");
   const [bilder, setBilder] = useState<LagretBilete[]>([]);
   const [feil, setFeil] = useState<string | null>(null);
@@ -90,7 +88,7 @@ export default function NyttNotat() {
         });
       }
       kjoer();
-      router.back();
+      ark.lukk();
       kvitter("Notatet er lagret");
     } catch (e) {
       setFeil(e instanceof Error ? e.message : "Kunne ikke lagre.");
@@ -101,8 +99,8 @@ export default function NyttNotat() {
   const fullt = bilder.length >= MAKS_BILDER;
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={64} style={s.fyll}>
-      <ScrollView contentContainerStyle={s.innhold} keyboardShouldPersistTaps="handled">
+    <SkjemaArk ark={ark} tittel="Nytt notat" ulagra={!!tekst.trim() || bilder.length > 0} bunn={<Knapp tekst="Lagre" stor onPress={lagre} laster={jobber} />}>
+      <ArkInnhold contentContainerStyle={s.innhold}>
         {feil ? <Banner tekst={feil} /> : null}
         <Felt autoFocus multiline value={tekst} onChangeText={setTekst} placeholder="Skriv notatet her" style={s.tekstfelt} />
         {DEMO ? (
@@ -126,17 +124,13 @@ export default function NyttNotat() {
           </View>
         ) : null}
         {DEMO ? null : <Text style={skrift.liten}>{bilder.length ? `${bilder.length} av ${MAKS_BILDER} bilder` : `Inntil ${MAKS_BILDER} bilder. De sendes når du har dekning.`}</Text>}
-      </ScrollView>
-      <View style={[s.bunn, { paddingBottom: Math.max(inn.bottom, 12) }]}>
-        <Knapp tekst="Lagre" stor onPress={lagre} laster={jobber} />
-      </View>
-    </KeyboardAvoidingView>
+      </ArkInnhold>
+    </SkjemaArk>
   );
 }
 
 const s = StyleSheet.create({
-  fyll: { flex: 1, backgroundColor: farge.bakgrunn },
-  innhold: { paddingHorizontal: marg, paddingTop: 8, paddingBottom: 24, gap: 12 },
+  innhold: { gap: 12 },
   tekstfelt: { minHeight: 150 },
   knapper: { flexDirection: "row", gap: 8 },
   halv: { flex: 1 },
@@ -145,5 +139,4 @@ const s = StyleSheet.create({
   mini: { width: 96, height: 96, borderRadius: radius.md, backgroundColor: farge.fyll },
   fjern: { position: "absolute", top: -8, right: -8, width: 28, height: 28, borderRadius: 14, backgroundColor: farge.tekst, alignItems: "center", justifyContent: "center" },
   fjernTekst: { color: farge.hvit, fontSize: 18, lineHeight: 20, fontWeight: "700" },
-  bunn: { paddingHorizontal: marg, paddingTop: 10, backgroundColor: farge.bakgrunn, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: farge.kantSterk },
 });

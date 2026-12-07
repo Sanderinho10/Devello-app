@@ -1,13 +1,12 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Banner, Felt, Gruppe, Knapp, Rad } from "@/components/ui";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ArkInnhold, Banner, Felt, Gruppe, Knapp, Rad, SkjemaArk, useArk } from "@/components/ui";
 import { tall } from "@/lib/format";
 import { valg as dunk } from "@/lib/haptikk";
 import { kvitter } from "@/lib/kvittering";
 import { useOrdreMedUtboks } from "@/lib/sporringar";
-import { farge, marg, radius, skrift, tabellTall } from "@/lib/tema";
+import { farge, radius, skrift, tabellTall } from "@/lib/tema";
 import { endringsNotat } from "@/lib/tilbudsendring";
 import { leggTil } from "@/lib/utboks/db";
 import { kjoer } from "@/lib/utboks/motor";
@@ -22,8 +21,7 @@ import { kjoer } from "@/lib/utboks/motor";
  */
 export default function Endring() {
   const { ordre: ordreId = "" } = useLocalSearchParams<{ ordre: string }>();
-  const router = useRouter();
-  const inn = useSafeAreaInsets();
+  const ark = useArk();
   const { sammenslaatt } = useOrdreMedUtboks(ordreId);
   const linjer = useMemo(
     () => (sammenslaatt.tilbud?.sections ?? []).flatMap((s) => s.lines.map((l) => ({ ...l, seksjon: s.title }))),
@@ -55,7 +53,7 @@ export default function Endring() {
     try {
       await leggTil({ ordre_id: ordreId, type: "notat", payload: { text: tekst } });
       kjoer();
-      router.back();
+      ark.lukk();
       kvitter("Endringen er lagret som notat");
     } catch (e) {
       setFeil(e instanceof Error ? e.message : "Kunne ikke lagre.");
@@ -64,8 +62,13 @@ export default function Endring() {
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={64} style={s.fyll}>
-      <ScrollView contentContainerStyle={s.innhold} keyboardShouldPersistTaps="handled">
+    <SkjemaArk
+      ark={ark}
+      tittel="Endring fra tilbudet"
+      ulagra={!!tekst}
+      bunn={<Knapp tekst="Lagre som notat" stor onPress={lagre} laster={jobber} deaktivert={!tekst} />}
+    >
+      <ArkInnhold contentContainerStyle={s.innhold}>
         {feil ? <Banner tekst={feil} /> : null}
         <Text style={skrift.under}>Rett antallet der jobben ble annerledes enn tilbudet. Endringene lagres som et notat på ordren — tilbudet står som det er.</Text>
         {linjer.length ? (
@@ -111,17 +114,13 @@ export default function Endring() {
             <Text style={s.forhaandTekst}>{tekst}</Text>
           </View>
         ) : null}
-      </ScrollView>
-      <View style={[s.bunn, { paddingBottom: Math.max(inn.bottom, 12) }]}>
-        <Knapp tekst="Lagre som notat" stor onPress={lagre} laster={jobber} deaktivert={!tekst} />
-      </View>
-    </KeyboardAvoidingView>
+      </ArkInnhold>
+    </SkjemaArk>
   );
 }
 
 const s = StyleSheet.create({
-  fyll: { flex: 1, backgroundColor: farge.bakgrunn },
-  innhold: { paddingHorizontal: marg, paddingTop: 8, paddingBottom: 24, gap: 16 },
+  innhold: { gap: 16 },
   rad: { paddingVertical: 12 },
   post: { fontSize: 16, lineHeight: 22, letterSpacing: -0.2, color: farge.tekst },
   linje: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 8 },
@@ -134,5 +133,4 @@ const s = StyleSheet.create({
   kommentar: { minHeight: 96 },
   forhaand: { backgroundColor: farge.aksentMyk, borderRadius: radius.lg, padding: 14, gap: 6 },
   forhaandTekst: { fontSize: 15, lineHeight: 22, color: farge.tekst },
-  bunn: { paddingHorizontal: marg, paddingTop: 10, backgroundColor: farge.bakgrunn, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: farge.kantSterk },
 });
