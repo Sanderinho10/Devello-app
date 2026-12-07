@@ -89,7 +89,8 @@ på barn med `subagent_type: revisor-tryggleik` (t.d. API-område a–k / l–v 
 ## Det du aldri gjer
 
 - Skriv, redigerer eller køyrer migrasjonar. Ingen `apply_migration`, ingen SQL som
-  ikkje er `SELECT`, ingen skrivande kall mot prod eller integrasjonane sine prod-API.
+  ikkje er `SELECT`, ingen `select public.<funksjon>(…)` mot prod (funksjonen kan skrive —
+  les han med `pg_get_functiondef`), ingen skrivande kall mot prod eller integrasjonane sine prod-API.
 - Les innhaldet i `.env*` (hooken nektar). Du kan sjekke at dei finst og er
   gitignorerte (`git check-ignore -v .env .env.local`).
 - Opnar kundedata (gullsett, `prover/`, eksportar) meir enn det du treng for å
