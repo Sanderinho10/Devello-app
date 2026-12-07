@@ -14,12 +14,10 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: montor-demo
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   bygg:
@@ -50,6 +48,10 @@ jobs:
   publiser:
     needs: bygg
     runs-on: ubuntu-latest
+    # Bare publiseringen får skrive til Pages; byggjobben kjører npm ci med tredjepartskode.
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.publisert.outputs.page_url }}

@@ -1,6 +1,7 @@
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
+import { DEMO } from "@/lib/demo";
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Banner, Felt, Knapp } from "@/components/ui";
@@ -104,10 +105,14 @@ export default function NyttNotat() {
       <ScrollView contentContainerStyle={s.innhold} keyboardShouldPersistTaps="handled">
         {feil ? <Banner tekst={feil} /> : null}
         <Felt autoFocus multiline value={tekst} onChangeText={setTekst} placeholder="Skriv notatet her" style={s.tekstfelt} />
-        <View style={s.knapper}>
-          <Knapp tekst="Ta bilde" ikon="camera-outline" variant="sekundaer" onPress={taBilde} deaktivert={fullt} style={s.halv} />
-          <Knapp tekst="Velg bilde" ikon="images-outline" variant="sekundaer" onPress={velgBilde} deaktivert={fullt} style={s.halv} />
-        </View>
+        {DEMO ? (
+          <Text style={skrift.liten}>Bilder er ikke med i demoen.</Text>
+        ) : (
+          <View style={s.knapper}>
+            <Knapp tekst="Ta bilde" ikon="camera-outline" variant="sekundaer" onPress={taBilde} deaktivert={fullt} style={s.halv} />
+            <Knapp tekst="Velg bilde" ikon="images-outline" variant="sekundaer" onPress={velgBilde} deaktivert={fullt} style={s.halv} />
+          </View>
+        )}
         {bilder.length ? (
           <View style={s.bilder}>
             {bilder.map((b) => (
@@ -120,7 +125,7 @@ export default function NyttNotat() {
             ))}
           </View>
         ) : null}
-        <Text style={skrift.liten}>{bilder.length ? `${bilder.length} av ${MAKS_BILDER} bilder` : `Inntil ${MAKS_BILDER} bilder. De sendes når du har dekning.`}</Text>
+        {DEMO ? null : <Text style={skrift.liten}>{bilder.length ? `${bilder.length} av ${MAKS_BILDER} bilder` : `Inntil ${MAKS_BILDER} bilder. De sendes når du har dekning.`}</Text>}
       </ScrollView>
       <View style={[s.bunn, { paddingBottom: Math.max(inn.bottom, 12) }]}>
         <Knapp tekst="Lagre" stor onPress={lagre} laster={jobber} />

@@ -1,6 +1,4 @@
 import { Platform } from "react-native";
-// Ren JS, delt med dev/liksom-server.mjs.
-import { BILDE_SVG, lagLiksom } from "./liksom.mjs";
 
 /**
  * Demoversjonen: appen kjører helt i nettleseren mot oppdiktede data fra
@@ -21,7 +19,14 @@ export const DEMO_URL = "https://demo.devello.invalid";
 export const DEMO_EPOST = "demo@devello.no";
 export const DEMO_PASSORD = "demo";
 
-const bildeUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(BILDE_SVG)}`;
+// Demo starter alltid blankt: tøm sesjon, cache og utboks fra forrige besøk,
+// ellers vises rader som den nye liksom-tilstanden ikke kjenner. Kjøres når
+// modulen lastes, før supabase-klienten og react-query leser lageret.
+if (DEMO && typeof localStorage !== "undefined") {
+  for (const nokkel of Object.keys(localStorage)) {
+    if (nokkel.startsWith("devello-montor") || nokkel.startsWith("sb-")) localStorage.removeItem(nokkel);
+  }
+}
 
 type Liksom = {
   behandle(kall: { method: string; url: URL; authorization?: string | null; body?: Record<string, unknown> }): {
@@ -35,7 +40,14 @@ type Liksom = {
 let liksom: Liksom | null = null;
 
 function hentLiksom(): Liksom {
-  liksom ??= lagLiksom({ bildeUrl }) as Liksom;
+  if (!liksom) {
+    // require her, ikke import øverst: da blir demodataene ikke med i
+    // iOS/Android-bygget. liksom.mjs er ren JS, delt med dev/liksom-server.mjs.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { BILDE_SVG, lagLiksom } = require("./liksom.mjs");
+    const bildeUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(BILDE_SVG)}`;
+    liksom = lagLiksom({ bildeUrl }) as Liksom;
+  }
   return liksom;
 }
 
@@ -73,6 +85,7 @@ export async function demoFetch(input: RequestInfo | URL, init: RequestInit = {}
   if (url.origin !== DEMO_URL) throw new TypeError(`Demo: blokkerte kall til ${url.origin}`);
   const method = (init.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
   const authorization = lesHode(init.headers, "authorization") ?? (input instanceof Request ? input.headers.get("authorization") : null);
+  // Kroppen leses bare fra init (slik api.ts og supabase-js sender den), ikke fra et Request-objekt.
   const body = await lesKropp(init.body);
   // Litt ventetid, så laste-tilstandene ser ut som i den ekte appen.
   await new Promise((r) => setTimeout(r, 120));

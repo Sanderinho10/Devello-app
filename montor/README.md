@@ -170,8 +170,10 @@ ikke til Supabase, ikke til app.devello.no. Innloggingen er ferdig utfylt.
 - Bygge og se på lokalt:
   `EXPO_PUBLIC_DEMO=1 npx expo export --platform web` og server `dist/`.
 
-Som med all nettleserutgave: kamera, strekkodeskanning, bilder og push
-oppfører seg ikke som på telefonen.
+Som med all nettleserutgave: kamera, strekkodeskanning og push oppfører seg
+ikke som på telefonen, og bilder er slått av i demoen. Strekkodeskanneren
+henter en wasm-fil fra jsdelivr når den åpnes; ellers går ingenting ut.
+Hvert besøk starter blankt (sesjon, cache og utboks tømmes ved oppstart).
 
 ## Design
 
