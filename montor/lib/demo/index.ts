@@ -19,10 +19,42 @@ export const DEMO_URL = "https://demo.devello.invalid";
 export const DEMO_EPOST = "demo@devello.no";
 export const DEMO_PASSORD = "demo";
 
+/**
+ * På PC (bredt vindu) vises demoen i en telefonramme: appen lastes i en
+ * iframe på 390 px, så alt — også ark og modaler — oppfører seg som på en
+ * telefon. Sant i det ytre vinduet; der skal appen selv ikke starte.
+ * Inne i iframen (og på telefon) er den usann, og appen kjører som vanlig.
+ */
+export const DEMO_RAMME =
+  DEMO && typeof window !== "undefined" && window.top === window && window.innerWidth > 600;
+
+if (DEMO_RAMME) {
+  const stil = document.createElement("style");
+  stil.textContent = `
+    html, body { margin: 0; height: 100%; background: #e8e8ed; }
+    #root { display: none !important; }
+    .demo-ramme { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+    .demo-telefon { width: 390px; height: min(844px, calc(100vh - 48px)); border: 12px solid #1d1d1f; border-radius: 52px;
+      overflow: hidden; background: #f5f5f7; box-shadow: 0 20px 60px rgba(0,0,0,0.18); }
+    .demo-telefon iframe { width: 100%; height: 100%; border: 0; display: block; }
+  `;
+  document.head.appendChild(stil);
+  const ramme = document.createElement("div");
+  ramme.className = "demo-ramme";
+  const telefon = document.createElement("div");
+  telefon.className = "demo-telefon";
+  const iframe = document.createElement("iframe");
+  iframe.title = "Devello Montør (demo)";
+  iframe.src = window.location.href;
+  telefon.appendChild(iframe);
+  ramme.appendChild(telefon);
+  document.body.appendChild(ramme);
+}
+
 // Demo starter alltid blankt: tøm sesjon, cache og utboks fra forrige besøk,
 // ellers vises rader som den nye liksom-tilstanden ikke kjenner. Kjøres når
 // modulen lastes, før supabase-klienten og react-query leser lageret.
-if (DEMO && typeof localStorage !== "undefined") {
+if (DEMO && !DEMO_RAMME && typeof localStorage !== "undefined") {
   for (const nokkel of Object.keys(localStorage)) {
     if (nokkel.startsWith("devello-montor") || nokkel.startsWith("sb-")) localStorage.removeItem(nokkel);
   }
