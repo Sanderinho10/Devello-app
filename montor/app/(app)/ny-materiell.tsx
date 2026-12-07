@@ -124,14 +124,14 @@ export default function NyMateriell() {
   if (skanner) {
     return (
       <SkjemaArk ark={ark} tittel="Skann strekkode" full>
-      <View style={s.kamera}>
-        <CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ["ean13", "ean8"] }} onBarcodeScanned={(r) => paaSkann(r.data)} />
-        <View style={s.ramme} pointerEvents="none" />
-        <Text style={s.kameraTekst}>Hold strekkoden i rammen</Text>
-        <View style={[s.kameraBunn, { paddingBottom: Math.max(inn.bottom, 16) }]}>
-          <Knapp tekst="Tilbake til søk" variant="sekundaer" stor onPress={() => setSkanner(false)} style={s.kameraKnapp} />
+        <View style={s.kamera}>
+          <CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ["ean13", "ean8"] }} onBarcodeScanned={(r) => paaSkann(r.data)} />
+          <View style={s.ramme} pointerEvents="none" />
+          <Text style={s.kameraTekst}>Hold strekkoden i rammen</Text>
+          <View style={[s.kameraBunn, { paddingBottom: Math.max(inn.bottom, 16) }]}>
+            <Knapp tekst="Tilbake til søk" variant="sekundaer" stor onPress={() => setSkanner(false)} style={s.kameraKnapp} />
+          </View>
         </View>
-      </View>
       </SkjemaArk>
     );
   }
@@ -148,7 +148,7 @@ export default function NyMateriell() {
   const tomt = sporring.trim().length < 2;
 
   return (
-    <SkjemaArk ark={ark} tittel="Legg til materiell" full ulagra={!!aktivtValg}>
+    <SkjemaArk ark={ark} tittel="Legg til materiell" full ulagra={!!tekst.trim() || !!aktivtValg}>
       <View style={s.topp}>
         <View style={s.sokRad}>
           <View style={s.sokFelt}>

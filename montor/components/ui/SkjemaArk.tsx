@@ -72,7 +72,7 @@ export function SkjemaArk({ ark, tittel, children, bunn, full, ulagra }: Props) 
       <Animated.View style={[StyleSheet.absoluteFill, s.bak, { opacity: vis }]}>
         <Pressable style={s.fyll} onPress={ulagra ? undefined : lukk} accessibilityLabel="Lukk" accessibilityRole="button" />
       </Animated.View>
-      <KeyboardAvoidingView behavior="padding" style={[s.fyll, s.bunnstilt, { paddingTop: inn.top + Math.max(48, Math.round(height * 0.07)) }]} pointerEvents="box-none">
+      <KeyboardAvoidingView behavior="padding" style={[s.fyll, s.bunnstilt, { paddingTop: inn.top + Math.max(48, Math.round(height * 0.07)) }]}>
         <Animated.View style={[s.ark, full && s.arkFull, { transform: [{ translateY: forskyv }] }]}>
           <View style={s.haandtak} />
           <View style={s.hode}>
@@ -99,7 +99,7 @@ export function ArkInnhold({ contentContainerStyle, ...rest }: ScrollViewProps) 
 
 const s = StyleSheet.create({
   fyll: { flex: 1 },
-  bunnstilt: { justifyContent: "flex-end" },
+  bunnstilt: { justifyContent: "flex-end", pointerEvents: "box-none" },
   bak: { backgroundColor: "rgba(0,0,0,0.32)" },
   ark: {
     flexShrink: 1,

@@ -44,6 +44,8 @@ export default function NyTime() {
     return Number.isFinite(n) && n > 0 && n <= 24 ? n : 0;
   });
   const [notat, setNotat] = useState("");
+  // Det skjemaet åpnet med (også et ferdig utfylt timeforslag). Er noe endret fra dette, lukker ikke trykk utenfor arket.
+  const [start] = useState(() => ({ dato: isoDato(datoValgt), timer, timetype: valgtTimetypeId }));
   const [sist, setSist] = useState<string[]>([]);
   const [feil, setFeil] = useState<string | null>(null);
   const [lagrer, setLagrer] = useState(false);
@@ -99,7 +101,7 @@ export default function NyTime() {
   }, [iDag]);
 
   return (
-    <SkjemaArk ark={ark} tittel="Før timer" ulagra={!!notat.trim()} bunn={<Knapp tekst="Lagre" stor onPress={lagre} laster={lagrer} deaktivert={!timetyper.length} />}>
+    <SkjemaArk ark={ark} tittel="Før timer" ulagra={!!notat.trim() || timer !== start.timer || isoDato(datoValgt) !== start.dato || valgtTimetypeId !== start.timetype} bunn={<Knapp tekst="Lagre" stor onPress={lagre} laster={lagrer} deaktivert={!timetyper.length} />}>
       <ArkInnhold contentContainerStyle={s.innhold}>
         {ordreTekst ? (
           <Text style={[skrift.under, tabellTall]} numberOfLines={1}>

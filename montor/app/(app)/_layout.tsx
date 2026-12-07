@@ -24,6 +24,9 @@ import { farge, marg, skrift } from "@/lib/tema";
  * Skjemaene er gjennomsiktige ruter: siden under vises fortsatt (også i
  * nettleseren), og SkjemaArk tegner bakgrunnen og arket og animerer selv.
  */
+/** Åpnes et skjema rett fra en lenke (eller siden lastes på nytt i demoen), ligger fanene under arket. */
+export const unstable_settings = { initialRouteName: "(tabs)" };
+
 const ARK = {
   presentation: "transparentModal",
   animation: "none",
