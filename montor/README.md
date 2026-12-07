@@ -154,6 +154,27 @@ da i nettleserens lager (`lib/sesjonslager.web.ts`, `lib/utboks/lager.web.ts`)
 i stedet for Keychain og SQLite, og kamera og bilder virker ikke som på
 telefonen.
 
+## Demoversjonen på nett
+
+Samme app, bygd for nettleseren med `EXPO_PUBLIC_DEMO=1`. Da svarer
+`lib/demo/` på alle kall i selve nettleseren, med de samme oppdiktede dataene
+som liksom-serveren (`lib/demo/liksom.mjs` deles av begge). Ingen kall går ut —
+ikke til Supabase, ikke til app.devello.no. Innloggingen er ferdig utfylt.
+
+- Adresse: https://sanderinho10.github.io/Devello-app/
+- Oppdateres av `.github/workflows/montor-demo.yml` hver gang noe under
+  `montor/` endres på hovedbranchen (og kan kjøres for hånd under Actions).
+- Engangsoppsett: Settings → Pages → Source: «GitHub Actions».
+- Demo-modus slås bare på i nettleseren. En iOS- eller Android-build blir
+  aldri demo, selv om flagget skulle stå i EAS-miljøet.
+- Bygge og se på lokalt:
+  `EXPO_PUBLIC_DEMO=1 npx expo export --platform web` og server `dist/`.
+
+Som med all nettleserutgave: kamera, strekkodeskanning og push oppfører seg
+ikke som på telefonen, og bilder er slått av i demoen. Strekkodeskanneren
+henter en wasm-fil fra jsdelivr når den åpnes; ellers går ingenting ut.
+Hvert besøk starter blankt (sesjon, cache og utboks tømmes ved oppstart).
+
 ## Design
 
 Samme designsystem som nettappen (`Devello-app/src/app/globals.css`), med
@@ -197,7 +218,9 @@ lib/
   tema.ts, format.ts, typer.ts, haptikk.ts, kvittering.ts
 components/ui/               Knapp, Felt, Sokefelt, Gruppe/Rad, Pille, Segment/Faner, Chip, Stepper,
                              Sheet, Banner, Skjermhode, Kvittering, Avatar, Ikon
-dev/liksom-server.mjs        liksom-server til forhåndsvisning og testing
+lib/demo/                    demo-modus: liksom.mjs (data og API, delt med liksom-serveren), index.ts (fetch i nettleseren)
+app.config.js                legger baseUrl på web-bygget for demoen (DEMO_BASE_URL)
+dev/liksom-server.mjs        liksom-server til forhåndsvisning og testing (HTTP-skall rundt lib/demo/liksom.mjs)
 ```
 
 ## Utboksen — reglene

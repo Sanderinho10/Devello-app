@@ -2,6 +2,7 @@ import { useRef, useState, type ComponentRef } from "react";
 import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Banner, Felt, Knapp } from "@/components/ui";
+import { DEMO, DEMO_EPOST, DEMO_PASSORD } from "@/lib/demo";
 import { advarsel } from "@/lib/haptikk";
 import { manglerKonfig, supabase } from "@/lib/supabase";
 import { farge, marg, skrift } from "@/lib/tema";
@@ -13,8 +14,9 @@ import { farge, marg, skrift } from "@/lib/tema";
  */
 export default function LoggInn() {
   const inn = useSafeAreaInsets();
-  const [epost, setEpost] = useState("");
-  const [passord, setPassord] = useState("");
+  // Demo: ferdig utfylt, så det er bare å trykke «Logg inn».
+  const [epost, setEpost] = useState(DEMO ? DEMO_EPOST : "");
+  const [passord, setPassord] = useState(DEMO ? DEMO_PASSORD : "");
   const [feil, setFeil] = useState<string | null>(null);
   const [laster, setLaster] = useState(false);
   const passordRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -53,6 +55,7 @@ export default function LoggInn() {
           </View>
         </View>
 
+        {DEMO ? <Banner slag="advarsel" tekst="Demoversjon med oppdiktede data. Ingenting lagres, og alt nullstilles når siden lastes på nytt." /> : null}
         {manglerKonfig ? <Banner slag="advarsel" tekst="Appen mangler oppsett (EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_ANON_KEY, EXPO_PUBLIC_API_URL)." /> : null}
         {feil ? <Banner tekst={feil} /> : null}
 

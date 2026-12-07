@@ -1,0 +1,60 @@
+# Demoversjonen av montørappen: bygges for nettleser med oppdiktede data
+# (montor/lib/demo) og legges ut på GitHub Pages hver gang montørappen
+# endres på hovedbranchen. Ingen hemmeligheter brukes; demoen snakker aldri
+# med Supabase eller app.devello.no.
+name: Montørapp-demo
+
+on:
+  push:
+    branches: [claude/tilbudsagent-produktbyggspec-v2-xj6tvj]
+    paths:
+      - "montor/**"
+      - ".github/workflows/montor-demo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: montor-demo
+  cancel-in-progress: false
+
+jobs:
+  bygg:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: montor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: montor/package-lock.json
+      - run: npm ci
+      - run: npx expo export --platform web --output-dir dist
+        env:
+          EXPO_PUBLIC_DEMO: "1"
+          DEMO_BASE_URL: /${{ github.event.repository.name }}
+      # Sjekk at bygget faktisk er demo før det legges ut.
+      - run: grep -rq "demo.devello.invalid" dist/_expo
+      # Én side-app: ukjente stier (f.eks. /ordrer/123 ved omlasting) skal også gi appen.
+      - run: cp dist/index.html dist/404.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: montor/dist
+
+  publiser:
+    needs: bygg
+    runs-on: ubuntu-latest
+    # Bare publiseringen får skrive til Pages; byggjobben kjører npm ci med tredjepartskode.
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publisert.outputs.page_url }}
+    steps:
+      - id: publisert
+        uses: actions/deploy-pages@v4
