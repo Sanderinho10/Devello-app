@@ -1,10 +1,10 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { FlatList, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useErOffline } from "@/components/Offline";
-import { Banner, Chip, Felt, Gruppe, Knapp, Laster, Rad, Sheet, Sokefelt, Stepper, Tom } from "@/components/ui";
+import { Banner, Chip, Felt, Gruppe, Knapp, Laster, Rad, Sheet, SkjemaArk, Sokefelt, Stepper, Tom, useArk } from "@/components/ui";
 import { feilTekst } from "@/lib/api";
 import { advarsel as dunkAdvarsel, lagret as dunkLagret } from "@/lib/haptikk";
 import { kroner, lesTall, mengde as fmtMengde } from "@/lib/format";
@@ -23,7 +23,7 @@ const ENHETER = ["stk", "m", "kg", "l"];
  */
 export default function NyMateriell() {
   const { ordre: ordreId = "" } = useLocalSearchParams<{ ordre: string }>();
-  const router = useRouter();
+  const ark = useArk();
   const inn = useSafeAreaInsets();
   const meg = useMeg().data;
   const offline = useErOffline();
@@ -95,7 +95,7 @@ export default function NyMateriell() {
       },
     });
     kjoer();
-    router.back();
+    ark.lukk();
     kvitter(`${fmtMengde(mengde, vare.unit)} lagt til`);
   };
 
@@ -117,32 +117,38 @@ export default function NyMateriell() {
       },
     });
     kjoer();
-    router.back();
+    ark.lukk();
     kvitter(`${fmtMengde(mengde, enhet)} lagt til`);
   };
 
   if (skanner) {
     return (
+      <SkjemaArk ark={ark} tittel="Skann strekkode" full>
       <View style={s.kamera}>
         <CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ["ean13", "ean8"] }} onBarcodeScanned={(r) => paaSkann(r.data)} />
         <View style={s.ramme} pointerEvents="none" />
         <Text style={s.kameraTekst}>Hold strekkoden i rammen</Text>
         <View style={[s.kameraBunn, { paddingBottom: Math.max(inn.bottom, 16) }]}>
-          <Knapp tekst="Avbryt" variant="sekundaer" stor onPress={() => setSkanner(false)} style={s.kameraKnapp} />
+          <Knapp tekst="Tilbake til søk" variant="sekundaer" stor onPress={() => setSkanner(false)} style={s.kameraKnapp} />
         </View>
       </View>
+      </SkjemaArk>
     );
   }
 
   if (fritekst) {
-    return <Fritekst onLagre={leggTilFritekst} onAvbryt={() => setFritekst(false)} startNavn={/^\d+$/.test(tekst) ? "" : tekst} />;
+    return (
+      <SkjemaArk ark={ark} tittel="Skriv inn vare" full ulagra>
+        <Fritekst onLagre={leggTilFritekst} onAvbryt={() => setFritekst(false)} startNavn={/^\d+$/.test(tekst) ? "" : tekst} />
+      </SkjemaArk>
+    );
   }
 
   const ingenTreff = sporring.trim().length >= 2 && sok.isSuccess && treff.length === 0;
   const tomt = sporring.trim().length < 2;
 
   return (
-    <View style={s.fyll}>
+    <SkjemaArk ark={ark} tittel="Legg til materiell" full ulagra={!!aktivtValg}>
       <View style={s.topp}>
         <View style={s.sokRad}>
           <View style={s.sokFelt}>
@@ -190,7 +196,7 @@ export default function NyMateriell() {
       )}
 
       <MengdeArk key={aktivtValg?.id ?? "ingen"} vare={aktivtValg} onLukk={lukkMengde} onLeggTil={leggTilFraKatalog} />
-    </View>
+    </SkjemaArk>
   );
 }
 
@@ -272,8 +278,8 @@ function Fritekst({
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={64} style={s.fyll}>
-      <ScrollView contentContainerStyle={s.innhold} keyboardShouldPersistTaps="handled">
+    <View style={s.fyll}>
+      <ScrollView style={s.fyll} contentContainerStyle={s.innhold} keyboardShouldPersistTaps="handled">
         {feil ? <Banner tekst={feil} /> : null}
         <Felt etikett="Vare" autoFocus value={navn} onChangeText={setNavn} placeholder="F.eks. Diverse festemateriell" />
         <View style={s.del}>
@@ -295,12 +301,12 @@ function Fritekst({
         <Knapp tekst="Legg til" stor onPress={lagre} laster={lagrer} />
         <Knapp tekst="Tilbake til søk" variant="lenke" onPress={onAvbryt} />
       </View>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
-  fyll: { flex: 1, backgroundColor: farge.bakgrunn },
+  fyll: { flex: 1 },
   topp: { paddingHorizontal: marg, paddingTop: 8, paddingBottom: 6, gap: 10 },
   sokRad: { flexDirection: "row", gap: 8, alignItems: "center" },
   sokFelt: { flex: 1 },

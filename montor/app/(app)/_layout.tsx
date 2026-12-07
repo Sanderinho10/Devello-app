@@ -12,13 +12,25 @@ import { farge, marg, skrift } from "@/lib/tema";
 
 /**
  * Innlogget del. Fanene (Program · Ordrer · Meg) ligger nederst i en stack,
- * og skjemaene — før timer, legg til materiell, nytt notat, endring fra tilbudet — er modaler over
- * hele appen. Da lukker «Avbryt» og «Lagre» alltid tilbake dit man kom fra,
+ * og skjemaene — før timer, legg til materiell, nytt notat, endring fra tilbudet — er
+ * pop-up-ark nederfra over siden man står på (SkjemaArk). Siden under blir stående
+ * synlig, og «Avbryt» og «Lagre» lukker alltid tilbake dit man kom fra,
  * uansett hvilken fane det var.
  *
  * Første kall er GET /api/app/meg — 403 betyr at selskapet ikke har
  * ordre-modulen, og da er det bare «Logg ut» igjen.
  */
+/**
+ * Skjemaene er gjennomsiktige ruter: siden under vises fortsatt (også i
+ * nettleseren), og SkjemaArk tegner bakgrunnen og arket og animerer selv.
+ */
+const ARK = {
+  presentation: "transparentModal",
+  animation: "none",
+  headerShown: false,
+  contentStyle: { backgroundColor: "transparent" },
+} as const;
+
 export default function AppLayout() {
   const meg = useMeg();
   const inn = useSafeAreaInsets();
@@ -70,10 +82,10 @@ export default function AppLayout() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="ny-time" options={{ presentation: "modal", title: "Før timer" }} />
-        <Stack.Screen name="ny-materiell" options={{ presentation: "modal", title: "Legg til materiell" }} />
-        <Stack.Screen name="nytt-notat" options={{ presentation: "modal", title: "Nytt notat" }} />
-        <Stack.Screen name="endring" options={{ presentation: "modal", title: "Endring fra tilbudet" }} />
+        <Stack.Screen name="ny-time" options={{ ...ARK, title: "Før timer" }} />
+        <Stack.Screen name="ny-materiell" options={{ ...ARK, title: "Legg til materiell" }} />
+        <Stack.Screen name="nytt-notat" options={{ ...ARK, title: "Nytt notat" }} />
+        <Stack.Screen name="endring" options={{ ...ARK, title: "Endring fra tilbudet" }} />
         <Stack.Screen name="varsler" options={{ presentation: "modal", title: "Varsler", headerLeft: () => <Avbryt tekst="Lukk" /> }} />
         <Stack.Screen
           name="bilete"

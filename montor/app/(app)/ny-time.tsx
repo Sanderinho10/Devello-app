@@ -1,12 +1,11 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Banner, Chip, Felt, Gruppe, Knapp, Rad, Sheet, Stepper } from "@/components/ui";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ArkInnhold, Banner, Chip, Felt, Gruppe, Knapp, Rad, Sheet, SkjemaArk, Stepper, useArk } from "@/components/ui";
 import { fraIsoDato, isoDato, kortDato, tall } from "@/lib/format";
 import { kvitter } from "@/lib/kvittering";
 import { useMeg, useOrdrar, useOrdre } from "@/lib/sporringar";
-import { farge, marg, skrift, tabellTall } from "@/lib/tema";
+import { farge, skrift, tabellTall } from "@/lib/tema";
 import { lesSist, noterBrukt, sorterEtterSist } from "@/lib/timetypeSist";
 import { leggTil } from "@/lib/utboks/db";
 import { kjoer } from "@/lib/utboks/motor";
@@ -24,8 +23,7 @@ const UKEDAG = ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "
 export default function NyTime() {
   const p = useLocalSearchParams<{ ordre: string; dato?: string; timar?: string; timetype?: string }>();
   const ordreId = p.ordre ?? "";
-  const router = useRouter();
-  const inn = useSafeAreaInsets();
+  const ark = useArk();
   const meg = useMeg().data;
   const iListe = useOrdrar().data?.find((o) => o.id === ordreId);
   const ordre = useOrdre(ordreId).data?.ordre;
@@ -82,7 +80,7 @@ export default function NyTime() {
       });
       if (meg) noterBrukt(meg.user.id, timetype.id);
       kjoer();
-      router.back();
+      ark.lukk();
       kvitter(`${tall(timer)} t lagret`);
     } catch (e) {
       setFeil(e instanceof Error ? e.message : "Kunne ikke lagre.");
@@ -101,8 +99,8 @@ export default function NyTime() {
   }, [iDag]);
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={64} style={s.fyll}>
-      <ScrollView contentContainerStyle={s.innhold} keyboardShouldPersistTaps="handled">
+    <SkjemaArk ark={ark} tittel="Før timer" ulagra={!!notat.trim()} bunn={<Knapp tekst="Lagre" stor onPress={lagre} laster={lagrer} deaktivert={!timetyper.length} />}>
+      <ArkInnhold contentContainerStyle={s.innhold}>
         {ordreTekst ? (
           <Text style={[skrift.under, tabellTall]} numberOfLines={1}>
             #{ordreTekst.order_no} · {ordreTekst.title}
@@ -147,10 +145,7 @@ export default function NyTime() {
         </View>
 
         <Felt etikett="Notat (valgfritt)" value={notat} onChangeText={setNotat} placeholder="Hva ble gjort" multiline style={s.notat} />
-      </ScrollView>
-      <View style={[s.bunn, { paddingBottom: Math.max(inn.bottom, 12) }]}>
-        <Knapp tekst="Lagre" stor onPress={lagre} laster={lagrer} deaktivert={!timetyper.length} />
-      </View>
+      </ArkInnhold>
 
       <Sheet synlig={velgerDato} onLukk={() => setVelgerDato(false)} tittel="Velg dag">
         <ScrollView style={s.dagListe}>
@@ -175,20 +170,18 @@ export default function NyTime() {
           </Gruppe>
         </ScrollView>
       </Sheet>
-    </KeyboardAvoidingView>
+    </SkjemaArk>
   );
 }
 
 const s = StyleSheet.create({
-  fyll: { flex: 1, backgroundColor: farge.bakgrunn },
-  innhold: { paddingHorizontal: marg, paddingTop: 8, paddingBottom: 24, gap: 20 },
+  innhold: { gap: 16 },
   del: { gap: 8 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   tallKort: { backgroundColor: farge.flate, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: farge.kant, padding: 14, gap: 14 },
   hurtig: { flexDirection: "row", gap: 8 },
   hurtigChip: { flex: 1 },
   notat: { minHeight: 88 },
-  bunn: { paddingHorizontal: marg, paddingTop: 10, backgroundColor: farge.bakgrunn, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: farge.kantSterk },
   dagListe: { maxHeight: 420 },
   valgt: { fontSize: 15, fontWeight: "600", color: farge.aksent },
   valgtTekst: { color: farge.aksent, fontWeight: "600" },
