@@ -1,3 +1,4 @@
+import { DEMO, DEMO_URL, demoFetch } from "./demo";
 import { supabase } from "./supabase";
 
 /**
@@ -10,7 +11,10 @@ import { supabase } from "./supabase";
  *   tekst (bokmål, kan vises som den er). Nettverksfeil → NettFeil.
  */
 
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+export const API_URL = DEMO ? DEMO_URL : (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+
+/** I demo besvares kallene i nettleseren (lib/demo); ellers vanlig fetch. */
+const hent: typeof fetch = DEMO ? demoFetch : (...a) => fetch(...a);
 
 /** En server som ikke svarer skal gi «Ingen dekning», ikke en evig spinner. */
 const TIDSGRENSE_MS = 20_000;
@@ -82,7 +86,7 @@ export async function kall(
   const avbryt = new AbortController();
   const tidsur = setTimeout(() => avbryt.abort(), TIDSGRENSE_MS);
   try {
-    res = await fetch(`${API_URL}${sti}`, { method: init.method ?? "GET", headers, body, signal: avbryt.signal });
+    res = await hent(`${API_URL}${sti}`, { method: init.method ?? "GET", headers, body, signal: avbryt.signal });
   } catch {
     throw new NettFeil();
   } finally {
