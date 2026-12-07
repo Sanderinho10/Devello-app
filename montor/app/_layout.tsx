@@ -9,6 +9,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { AppState, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { DEMO_RAMME } from "@/lib/demo";
 import { SesjonProvider, useSesjon } from "@/lib/sesjon";
 import { farge } from "@/lib/tema";
 import { settBruker } from "@/lib/utboks/db";
@@ -55,6 +56,9 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 2000);
 
 export default function RotLayout() {
+  // Demo på PC: lib/demo har lagt appen i en telefonramme (iframe). Det ytre
+  // vinduet skal ikke kjøre appen selv.
+  if (DEMO_RAMME) return null;
   return (
     <SafeAreaProvider>
       <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, maxAge: SJU_DAGAR, buster: "v1" }}>
