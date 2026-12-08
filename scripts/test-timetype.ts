@@ -6,13 +6,14 @@
  * Krev ingen database. Regelen avgjer kva pris kunden blir fakturert,
  * så ein feil her gir feil faktura utan at nokon merkar det.
  */
-import { standardFor, timetyparFor } from "@/lib/timer/standard";
+import { standardFor, timetyparFor, type Standarder } from "@/lib/timer/standard";
 
 const EL = { id: "el", name: "Timepris elektriker", unit_price: 1190 };
 const LAE = { id: "lae", name: "Timepris lærling", unit_price: 760 };
 const KJ = { id: "kj", name: "Kjøring", unit_price: 450 };
 const alle = [KJ, EL, LAE];
-const std = new Map([["ola", "el"], ["per", "lae"], ["gammal", "sletta"]]);
+const S = (brukere: [string, string][], selskap: string | null = null): Standarder => ({ brukere: new Map(brukere), selskap });
+const std = S([["ola", "el"], ["per", "lae"], ["gammal", "sletta"]]);
 
 let feil = 0;
 function sjekk(namn: string, faktisk: unknown, venta: unknown) {
@@ -29,13 +30,20 @@ sjekk("utan standard: alle, uendra rekkjefølgje", ids(timetyparFor(alle, std, "
 sjekk("standard som ikkje er aktiv: alle", ids(timetyparFor(alle, std, "gammal")), ["kj", "el", "lae"]);
 sjekk("standardFor elektrikar", standardFor(alle, std, "ola")?.id ?? null, "el");
 sjekk("standardFor utan standard", standardFor(alle, std, "kari")?.id ?? null, null);
-sjekk("tom standardliste: alle", ids(timetyparFor(alle, new Map(), "ola")), ["kj", "el", "lae"]);
+sjekk("tom standardliste: alle", ids(timetyparFor(alle, S([]), "ola")), ["kj", "el", "lae"]);
 
 // Berre lærlingen har fått standard: elektrikar er då ikkje nokon sin standard
 // og blir ståande som tillegg. Ansatte-sida åtvarar om dette.
-const berreLaerling = new Map([["per", "lae"]]);
+const berreLaerling = S([["per", "lae"]]);
 sjekk("berre lærling sett: lærling ser elektrikar", ids(timetyparFor(alle, berreLaerling, "per")), ["lae", "kj", "el"]);
 sjekk("berre lærling sett: elektrikar ser alle", ids(timetyparFor(alle, berreLaerling, "ola")), ["kj", "el", "lae"]);
+
+// Vanleg timetype for selskapet (0077): elektrikar for alle, lærling som unntak.
+const vanleg = S([["per", "lae"]], "el");
+sjekk("vanleg: utan eigen får elektrikar", ids(timetyparFor(alle, vanleg, "kari")), ["el", "kj"]);
+sjekk("vanleg: lærling ser ikkje elektrikar", ids(timetyparFor(alle, vanleg, "per")), ["lae", "kj"]);
+sjekk("vanleg: eigen utgått → vanleg", standardFor(alle, S([["gammal", "sletta"]], "el"), "gammal")?.id ?? null, "el");
+sjekk("vanleg utgått, ingen eigen: alle", ids(timetyparFor(alle, S([], "sletta"), "kari")), ["kj", "el", "lae"]);
 
 if (feil) {
   console.error(`\n${feil} feil`);

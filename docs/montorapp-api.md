@@ -95,9 +95,10 @@ Første kall etter innlogging. Bruk `timetyper` i timeføringen og
 }
 ```
 
-`timetyper` er per bruker (0076). Har kontoret satt en standard timetype for
-brukeren under Innstillinger → Ansatte, står den først, og de andre ansattes
-standarder (f.eks. «Elektriker» for en lærling) er tatt ut. Tillegg som ingen
+`timetyper` er per bruker (0076, 0077). Kontoret setter en vanlig timetype
+for selskapet og eventuelt en egen per ansatt under Innstillinger → Ansatte.
+Brukerens standard (egen, ellers den vanlige) står først, og de andre
+standardene (f.eks. «Elektriker» for en lærling) er tatt ut. Tillegg som ingen
 har som standard (overtid, kjøring) er med. Uten standard: alle, som før.
 `user.standard_timetype_id` er `uuid | null`, og mangler fra eldre servere.
 Appen forhåndsvelger den.

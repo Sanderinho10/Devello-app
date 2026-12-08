@@ -9,9 +9,11 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 /**
  * Standard timetype per ansatt (Innstillinger → Ansatte).
  *
- * Bare administrator. Body: { endringer: [{ user_id, price_item_id | null }] }.
- * Både brukeren og timetypen sjekkes mot selskapet i sesjonen — en id fra
- * klienten er aldri nok alene. null = ikke satt, montøren velger selv.
+ * Bare administrator. Body: { vanlig?: price_item_id | null,
+ * endringer?: [{ user_id, price_item_id | null }] }.
+ * «vanlig» er timetypen alle uten egen får (companies, 0077). Per ansatt:
+ * null = følger den vanlige. Både brukeren og timetypen sjekkes mot
+ * selskapet i sesjonen — en id fra klienten er aldri nok alene.
  */
 export async function PATCH(request: NextRequest) {
   const session = await sessionOr401();
@@ -25,8 +27,11 @@ export async function PATCH(request: NextRequest) {
     const avvist = await ordreModulEllers403(admin, session.companyId);
     if (avvist) return avvist;
 
-    const body = (await request.json().catch(() => ({}))) as { endringer?: unknown };
-    if (!Array.isArray(body.endringer) || body.endringer.length === 0 || body.endringer.length > 500) {
+    const raa: unknown = await request.json().catch(() => null);
+    const body = (raa && typeof raa === "object" ? raa : {}) as { endringer?: unknown; vanlig?: unknown };
+    const endringer = body.endringer ?? [];
+    const harVanlig = "vanlig" in body;
+    if (!Array.isArray(endringer) || endringer.length > 500 || (endringer.length === 0 && !harVanlig)) {
       return NextResponse.json({ error: "Ingen endringer å lagre." }, { status: 400 });
     }
 
@@ -38,7 +43,14 @@ export async function PATCH(request: NextRequest) {
     // Samme regel som hentTimetype: aktiv time-rad i en aktiv liste i selskapet.
     const aktive = new Set(timetyper.map((t) => t.id));
     const rader: { userId: string; typeId: string | null }[] = [];
-    for (const e of body.endringer as { user_id?: unknown; price_item_id?: unknown }[]) {
+    let vanlig: string | null = null;
+    if (harVanlig && body.vanlig !== null && body.vanlig !== "") {
+      if (typeof body.vanlig !== "string" || !aktive.has(body.vanlig)) {
+        return NextResponse.json({ error: "Velg en timetype fra timeprislisten." }, { status: 400 });
+      }
+      vanlig = body.vanlig;
+    }
+    for (const e of endringer as { user_id?: unknown; price_item_id?: unknown }[]) {
       const userId = typeof e?.user_id === "string" ? e.user_id : "";
       if (!medlemmer.has(userId)) {
         return NextResponse.json({ error: "Fant ikke den ansatte." }, { status: 400 });
@@ -53,6 +65,10 @@ export async function PATCH(request: NextRequest) {
       rader.push({ userId, typeId: e.price_item_id });
     }
 
+    if (harVanlig) {
+      const { error } = await admin.from("companies").update({ default_time_type_id: vanlig }).eq("id", session.companyId);
+      if (error) throw new Error(error.message);
+    }
     for (const r of rader) {
       const { error } = await admin
         .from("company_memberships")

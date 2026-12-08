@@ -18,22 +18,29 @@ export default async function AnsattePage() {
     supabase.from("users").select("role").eq("id", session!.userId).single(),
   ]);
   const aktive = new Set(timetyper.map((t) => t.id));
+  const vanlig = standarder.selskap;
   const rader = ansatte
     .map((a) => {
-      const id = standarder.get(a.id);
+      const id = standarder.brukere.get(a.id);
       return {
         id: a.id,
         navn: a.full_name?.trim() || a.email,
         epost: a.email,
         timetype: id && aktive.has(id) ? id : "",
-        // Lagret standard som ikke lenger er aktiv (ny prisliste o.l.): montøren ser alle typer igjen.
+        // Lagret timetype som ikke lenger er aktiv (ny prisliste o.l.): den vanlige gjelder igjen.
         utgaatt: !!id && !aktive.has(id),
       };
     })
     .sort((x, y) => x.navn.localeCompare(y.navn, "nb"));
   return (
     <KrevOrdre>
-      <AnsatteTimetype ansatte={rader} timetyper={timetyper} erAdmin={me?.role === "admin"} />
+      <AnsatteTimetype
+        ansatte={rader}
+        timetyper={timetyper}
+        vanlig={vanlig && aktive.has(vanlig) ? vanlig : ""}
+        vanligUtgaatt={!!vanlig && !aktive.has(vanlig)}
+        erAdmin={me?.role === "admin"}
+      />
     </KrevOrdre>
   );
 }
