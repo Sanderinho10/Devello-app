@@ -2,7 +2,7 @@ import { Stack, Tabs } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { OrdreHode, RullKontekst, useRulletePerFane } from "@/components/OrdreHode";
 import { Faner } from "@/components/ui";
-import { tall } from "@/lib/format";
+import { timer } from "@/lib/format";
 import { useOrdreMedUtboks } from "@/lib/sporringar";
 import { farge, marg } from "@/lib/tema";
 import { useOrdreId } from "@/lib/useOrdreId";
@@ -44,7 +44,7 @@ export default function OrdreLayout() {
                 <Faner
                   valg={[
                     { verdi: "jobben", tekst: sammenslaatt.tilbud ? "Tilbud" : "Jobben" },
-                    { verdi: "timer", tekst: "Timer", tal: sumTimer ? `${tall(Math.round(sumTimer * 10) / 10, 1)} t` : undefined },
+                    { verdi: "timer", tekst: "Timer", tal: sumTimer ? timer(sumTimer) : undefined },
                     { verdi: "materiell", tekst: "Materiell", tal: aktive },
                     { verdi: "notater", tekst: "Notater", tal: sammenslaatt.notat.length },
                   ]}

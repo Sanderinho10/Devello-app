@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useRef, useState } from "react";
 import { Linking, Platform, Pressable, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { OfflineBanner } from "@/components/Offline";
 import { Banner, Ikon, Knapp, Sheet, StatusPille, UtboksMerke, type IkonNavn } from "@/components/ui";
@@ -65,6 +65,8 @@ export function OrdreHode({ id, kompakt = false }: { id: string; kompakt?: boole
   const { sammenslaatt, error, data, refetch } = useOrdreMedUtboks(id);
   const ordre = sammenslaatt.ordre;
   const [spoerFerdig, setSpoerFerdig] = useState(false);
+  // Sperre mot dobbelttrykk i arket: to statusrader ville gitt en feilet rad i utboksen.
+  const ferdigSendt = useRef(false);
 
   const ring = () => {
     if (ordre?.customer_phone) Linking.openURL(`tel:${ordre.customer_phone.replace(/\s/g, "")}`);
@@ -83,6 +85,8 @@ export function OrdreHode({ id, kompakt = false }: { id: string; kompakt?: boole
   };
 
   const ferdig = async () => {
+    if (ferdigSendt.current) return;
+    ferdigSendt.current = true;
     setSpoerFerdig(false);
     const rad = await leggTil({ ordre_id: id, type: "status", payload: { status: "ferdig" }, vent_ms: ANGRE_MS });
     kjoer();
@@ -92,8 +96,9 @@ export function OrdreHode({ id, kompakt = false }: { id: string; kompakt?: boole
         const naa = (await alle()).find((r) => r.id === rad.id);
         if (naa && naa.status === "venter") {
           await slett(rad.id);
+          ferdigSendt.current = false;
           kvitter("Angret");
-        } else if (naa) {
+        } else {
           kvitter("For sent å angre. Be kontoret åpne ordren igjen.");
         }
       },
@@ -137,7 +142,11 @@ export function OrdreHode({ id, kompakt = false }: { id: string; kompakt?: boole
               {kanStarte || kanFerdig ? (
                 <View style={s.steg}>
                   {kanStarte ? <Knapp tekst="Start jobben" ikon="play" variant="tonet" onPress={start} style={s.fyll} /> : null}
-                  {kanFerdig ? <Knapp tekst="Merk ferdig" ikon="checkmark" variant="sekundaer" onPress={() => setSpoerFerdig(true)} /> : null}
+                  {kanFerdig ? <Knapp tekst="Merk ferdig" ikon="checkmark" variant="sekundaer" onPress={() => {
+                        ferdigSendt.current = false;
+                        setSpoerFerdig(true);
+                      }}
+                    /> : null}
                 </View>
               ) : null}
             </>

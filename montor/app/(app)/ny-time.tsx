@@ -140,7 +140,7 @@ export default function NyTime() {
         if ((nyttNotat ?? "") !== start.notat.trim()) endringer.note = nyttNotat;
         if (timetype.id !== start.timetype && !("ukjent" in timetype)) endringer.price_item_id = timetype.id;
         if (Object.keys(endringer).length) {
-          await api(`/api/orders/${ordreId}/timer/${p.id}`, { method: "PATCH", body: endringer });
+          await api(`/api/orders/${encodeURIComponent(ordreId)}/timer/${encodeURIComponent(p.id ?? "")}`, { method: "PATCH", body: endringer });
           invaliderTimer(ordreId);
         }
       }
@@ -158,7 +158,7 @@ export default function NyTime() {
     try {
       if (utboksId !== null) await slettUtboks(utboksId);
       else {
-        await api(`/api/orders/${ordreId}/timer/${p.id}`, { method: "DELETE" });
+        await api(`/api/orders/${encodeURIComponent(ordreId)}/timer/${encodeURIComponent(p.id ?? "")}`, { method: "DELETE" });
         invaliderTimer(ordreId);
       }
       ark.lukk();
@@ -253,6 +253,7 @@ export default function NyTime() {
         <View style={s.del}>
           <Text style={skrift.etikett}>Timer</Text>
           {forslagTimer !== null && timer === forslagTimer && !rortTimer ? <Text style={skrift.under}>Fra kalenderen. Juster om du tok pause.</Text> : null}
+          {timer <= 0 ? <Text style={skrift.under}>Velg hvor mange timer med + eller et hurtigvalg.</Text> : null}
           <View style={s.tallKort}>
             <Stepper verdi={timer} onChange={velgTimer} steg={0.5} enhet="t" />
             <View style={s.hurtig}>

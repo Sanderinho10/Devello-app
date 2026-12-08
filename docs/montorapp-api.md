@@ -493,7 +493,7 @@ interntid. Brukes av ukeoversikten under Meg.
 GET /api/app/timer?fra=2026-12-07&til=2026-12-13
 ```
 
-Uten datoer: de siste 7 dagene til og med i dag (maks 62). Bare egne
+Uten datoer: de siste 7 dagene til og med i dag (maks 62 dager, høyst 500 føringer). Bare egne
 føringer, filtrert på selskapet i sesjonen.
 
 ```json
