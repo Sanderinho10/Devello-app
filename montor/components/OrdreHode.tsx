@@ -17,18 +17,28 @@ const ANGRE_MS = 7000;
 type Settar = (fane: string, rullet: boolean) => void;
 export const RullKontekst = createContext<Settar | null>(null);
 
+/** Så mye høyere lista blir når hodet krymper (litt i overkant). */
+const KRYMP_PX = 160;
+
 /**
  * onScroll for en fane på ordren: rulles den ned, krymper hodet til én
  * linje; tilbake på toppen kommer hele hodet igjen. To terskler, så hodet
  * ikke blafrer når innholdet flytter seg idet hodet endrer høyde.
+ *
+ * Hodet krymper bare når lista er så lang at den fortsatt kan rulles etter
+ * at den har fått plassen. Ellers fikk en kort liste plass til alt, ble
+ * stående rullet litt ned uten å kunne rulles, og hodet kom aldri tilbake.
+ * Av samme grunn kommer hodet tilbake når lista ikke lenger kan rulles.
  */
 export function useRullHode(fane: string) {
   const sett = useContext(RullKontekst);
   return useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const y = e.nativeEvent.contentOffset.y;
-      if (y > 48) sett?.(fane, true);
-      else if (y <= 4) sett?.(fane, false);
+      const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+      const y = contentOffset.y;
+      const kanRulle = contentSize.height - layoutMeasurement.height;
+      if (y <= 4 || kanRulle <= 4) sett?.(fane, false);
+      else if (y > 48 && kanRulle > KRYMP_PX) sett?.(fane, true);
     },
     [sett, fane],
   );
