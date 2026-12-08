@@ -31,8 +31,6 @@ export interface Standarder {
   selskap: string | null;
 }
 
-export const INGEN_STANDARDER: Standarder = { brukere: new Map(), selskap: null };
-
 /** Standardane i selskapet. Tomme før migrasjonane er køyrde. */
 export async function hentStandardTimetypar(admin: SupabaseClient, companyId: string): Promise<Standarder> {
   const [{ data, error }, { data: selskap, error: selskapFeil }] = await Promise.all([
