@@ -261,6 +261,11 @@ export function lagLiksom({ bildeUrl }) {
     if (epost.startsWith("utenmodul@")) return json(403, { error: "Ordre-modulen er ikke aktivert for dette selskapet." });
     if (skriving && modus.feil) return json(modus.feil, { error: modus.feil >= 500 ? "Serveren er nede (liksom)." : "Avvist av serveren (liksom)." });
 
+    // Slett kontoen min: i demoen bare et ja. Neste innlogging virker som før.
+    if (sti === "/api/konto" && m === "DELETE") {
+      if (body.bekreft !== "slett") return json(400, { error: "Bekreft slettingen først." });
+      return json(200, { ok: true });
+    }
     if (sti === "/api/app/meg") return json(200, { user: { ...MEG, email: epost, standard_timetype_id: STANDARD[MEG.id] }, company: SELSKAP, timetyper: MINE_TIMETYPER, api_version: 1 });
 
     if (sti === "/api/app/varsel") {
