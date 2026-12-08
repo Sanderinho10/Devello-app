@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ScrollViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { farge, marg, radius, skrift, skyggeStor } from "@/lib/tema";
@@ -22,6 +22,8 @@ const nativ = Platform.OS !== "web";
 
 export interface Ark {
   vis: Animated.Value;
+  /** Arket har glidd helt opp. Først da kan et felt få fokus (se useFokusNaarAapen). */
+  aapen: boolean;
   /** Lukker arket med animasjon og går tilbake til siden under. Brukes av Avbryt og etter Lagre. */
   lukk: () => void;
 }
@@ -30,10 +32,13 @@ export interface Ark {
 export function useArk(): Ark {
   const router = useRouter();
   const [vis] = useState(() => new Animated.Value(0));
+  const [aapen, setAapen] = useState(false);
   const lukker = useRef(false);
 
   useEffect(() => {
-    Animated.timing(vis, { toValue: 1, duration: VARIGHET, useNativeDriver: nativ }).start();
+    Animated.timing(vis, { toValue: 1, duration: VARIGHET, useNativeDriver: nativ }).start(({ finished }) => {
+      if (finished) setAapen(true);
+    });
   }, [vis]);
 
   const lukk = useCallback(() => {
@@ -45,7 +50,23 @@ export function useArk(): Ark {
     });
   }, [router, vis]);
 
-  return useMemo(() => ({ vis, lukk }), [vis, lukk]);
+  return useMemo(() => ({ vis, aapen, lukk }), [vis, aapen, lukk]);
+}
+
+/**
+ * Gir feltet fokus når arket har glidd helt opp (og igjen når `aktiv` blir sann).
+ * Bruk dette i stedet for `autoFocus` i et ark: autoFocus gir fokus mens arket
+ * ennå ligger under skjermkanten, og da ruller Safari hele siden for å vise
+ * feltet — skjermen ble blank til man trykket en gang til. På telefon kommer
+ * tastaturet nå også først når arket står stille.
+ */
+export function useFokusNaarAapen(ark: Ark, ref: RefObject<{ focus: () => void } | null>, aktiv = true) {
+  useEffect(() => {
+    if (!ark.aapen || !aktiv) return;
+    const felt = ref.current as { focus: (valg?: { preventScroll?: boolean }) => void } | null;
+    // På web er feltet et vanlig DOM-element, og preventScroll hindrer all rulling.
+    felt?.focus(Platform.OS === "web" ? { preventScroll: true } : undefined);
+  }, [ark.aapen, aktiv, ref]);
 }
 
 /**
