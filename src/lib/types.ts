@@ -1162,6 +1162,9 @@ export interface OrderNote {
   client_id: string | null;
   created_at: string;
   updated_at: string;
+  /** Når en annen enn forfatteren først så notatet (0080). Mangler før migrasjonen. */
+  seen_at?: string | null;
+  seen_by?: string | null;
 }
 
 /** Boligmappa-koplinga slik UI-et ser den — uten tokens. */

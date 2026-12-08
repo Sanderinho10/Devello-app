@@ -66,6 +66,7 @@ export function MateriellFane({
   hodeFakturaer = [],
   lager = [],
   megId,
+  erAdmin = false,
 }: {
   orderId: string;
   laast: boolean;
@@ -79,6 +80,8 @@ export function MateriellFane({
   /** Bilene og lagrene i selskapet, også de som er tatt ut av bruk. */
   lager?: LagerValg[];
   megId?: string;
+  /** Administrator: kan endre og slette andres linjer. Andre bare sine egne. */
+  erAdmin?: boolean;
 }) {
   const router = useRouter();
   const [valgt, setValgt] = useState<GrossistTreff | null>(null);
@@ -242,6 +245,8 @@ export function MateriellFane({
     const erstattaInfo = erstattaAv?.invoice_line_id ? fakturaInfo[erstattaAv.invoice_line_id] : null;
     const erstatta = Boolean(e.replaced_by);
     const fakturert = Boolean(e.invoice_draft_id);
+    // Samme regel som API-et: egen linje, eller administrator.
+    const kanRoere = erAdmin || (!!megId && e.registered_by === megId);
 
     return (
       <tr key={e.id} className={`materiell-rad${erstatta ? " erstatta" : ""}${fakturert ? " fakturert" : ""}`}>
@@ -306,7 +311,7 @@ export function MateriellFane({
             <button
               type="button"
               className="linkish"
-              disabled={laast || kost === null || erstatta || fakturert}
+              disabled={laast || kost === null || erstatta || fakturert || !kanRoere}
               title={kost === null ? "Fritekstlinje uten kostpris" : "Trykk for å overstyre påslaget"}
               onClick={() => setRedigerPaaslag({ id: e.id, verdi: String(Number(e.markup_pct)) })}
             >
@@ -319,7 +324,7 @@ export function MateriellFane({
           <strong>{formatNok(q * sal)}</strong>
         </td>
         <td className="handling">
-          {!laast && !erstatta && !fakturert && (
+          {!laast && !erstatta && !fakturert && (info || kanRoere) && (
             info ? (
               <button type="button" className="button ghost" onClick={() => loys(e)}>
                 Løs fra ordre

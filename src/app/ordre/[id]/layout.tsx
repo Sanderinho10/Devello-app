@@ -5,7 +5,8 @@ import { OrdreStatus } from "./OrdreStatus";
 import { Historikk } from "@/components/Historikk";
 import { hentOrdreHistorikk } from "@/lib/aktivitet";
 import { hentOrdre } from "@/lib/ordre/hent";
-import { supabaseAdmin } from "@/lib/supabase/server";
+import { tellUsetteEndringar } from "@/lib/ordre/notatSett";
+import { currentSession, supabaseAdmin } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/types";
 
 /**
@@ -28,10 +29,15 @@ export default async function OrdreLayout({
   const ordre = await hentOrdre(id);
   if (!ordre) notFound();
   // Ordren over er hentet med brukerens tilgang, så selskapet er sjekket.
-  const historikk = await hentOrdreHistorikk(supabaseAdmin(), {
-    companyId: ordre.company_id,
-    orderId: ordre.id,
-  });
+  const admin = supabaseAdmin();
+  const session = await currentSession();
+  const [historikk, usetteEndringar] = await Promise.all([
+    hentOrdreHistorikk(admin, { companyId: ordre.company_id, orderId: ordre.id }),
+    // Endringer fra tilbudet montøren har meldt og ingen andre har sett ennå.
+    session
+      ? tellUsetteEndringar(admin, { companyId: session.companyId, orderId: ordre.id, userId: session.userId })
+      : Promise.resolve(0),
+  ]);
 
   return (
     <>
@@ -61,7 +67,7 @@ export default async function OrdreLayout({
         </div>
       </div>
 
-      <OrdreFaner orderId={ordre.id} />
+      <OrdreFaner orderId={ordre.id} usetteEndringar={usetteEndringar} />
 
       {children}
     </>

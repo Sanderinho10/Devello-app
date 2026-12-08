@@ -17,6 +17,14 @@ export interface EndretLinje {
   ny: number;
 }
 
+/** Første linje i hvert endringsnotat. Kjennetegnet nettappen og appen markerer notatet etter. */
+export const ENDRING_PREFIKS = "Endringer fra tilbudet:";
+
+/** Sant når notatet er en endring fra tilbudet (Meld endring), ikke et vanlig notat. */
+export function erEndringsNotat(tekst: string | null | undefined): boolean {
+  return typeof tekst === "string" && tekst.startsWith(ENDRING_PREFIKS);
+}
+
 const tall = (n: number) => String(Math.round(n * 100) / 100).replace(".", ",");
 
 /** Notatteksten, eller null når ingenting er endret og kommentaren er tom. */
@@ -28,5 +36,5 @@ export function endringsNotat(linjer: EndretLinje[], kommentar: string): string 
     const enhet = l.unit ? ` ${l.unit}` : "";
     return `– ${l.description}: ${tall(l.quantity)} → ${tall(l.ny)}${enhet}${l.ny === 0 ? " (utgår)" : ""}`;
   });
-  return ["Endringer fra tilbudet:", ...rader, ...(k ? [rader.length ? `Kommentar: ${k}` : k] : [])].join("\n");
+  return [ENDRING_PREFIKS, ...rader, ...(k ? [rader.length ? `Kommentar: ${k}` : k] : [])].join("\n");
 }

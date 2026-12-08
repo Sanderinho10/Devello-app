@@ -42,3 +42,7 @@ yarn-error.*
 
 # lokale miljøvariabler
 .env
+
+# Firebase-tjenestekontonøkkel (FCM V1) er hemmelig og skal bare lastes opp til EAS.
+# google-services.json er offentlige ID-er og kan sjekkes inn.
+*firebase-adminsdk*.json

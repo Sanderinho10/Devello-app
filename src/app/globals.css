@@ -6241,3 +6241,37 @@ body.kal-drar * {
   background: #fff;
   flex: none;
 }
+
+/* Meld endring: rødt tall på Notater-fanen og tydelig markering i lista (0080). */
+.fane-merke {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 6px;
+  border-radius: 9px;
+  background: var(--negative);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: 1px;
+}
+.lead-row.notat-endring {
+  border-left: 3px solid var(--negative);
+  background: var(--negative-soft);
+}
+.chip.notat-endring-merke {
+  background: var(--negative);
+  color: #fff;
+  font-weight: 600;
+  margin-right: 6px;
+}
+.chip.notat-ny-merke {
+  background: var(--negative-soft);
+  color: var(--negative);
+  font-weight: 600;
+  margin-right: 6px;
+}

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { brukereISelskap } from "@/lib/selskap/medlemskap";
 import { NotatFane } from "./NotatFane";
 import { hentOrdre } from "@/lib/ordre/hent";
+import { erEndringsNotat } from "@/lib/ordre/tilbudsendring";
 import { currentSession, supabaseServer } from "@/lib/supabase/server";
 import type { OrderNote } from "@/lib/types";
 
@@ -9,7 +10,8 @@ export const dynamic = "force-dynamic";
 
 /**
  * Notatene på ordren — skrevet i montørappen, med bilder fra jobben.
- * Bare lesing og sletting her; notat skrives i appen.
+ * Bare lesing og sletting her; notat skrives i appen. Endringer fra
+ * tilbudet er markert, og de usette merkes som sett når fanen åpnes.
  */
 export default async function NotatSide({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -39,6 +41,11 @@ export default async function NotatSide({ params }: { params: Promise<{ id: stri
       orderId={ordre.id}
       userId={session!.userId}
       erAdmin={meg?.role === "admin"}
+      usette={((notat ?? []) as OrderNote[])
+        // Samme regel som tellingen på fanen (lib/ordre/notatSett). Uten
+        // kolonnen (før 0080) er ingenting «nytt».
+        .filter((n) => erEndringsNotat(n.text) && "seen_at" in n && !n.seen_at && !!n.user_id && n.user_id !== session!.userId)
+        .map((n) => n.id)}
       notat={((notat ?? []) as OrderNote[]).map((n) => ({
         ...n,
         user_name: namn.get(n.user_id) ?? "",
