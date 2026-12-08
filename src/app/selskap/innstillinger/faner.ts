@@ -61,6 +61,11 @@ export function innstillingsMeny(moduler: string[]): InnstillingsGruppe[] {
       label: "Ordre",
       faner: [
         {
+          label: "Ansatte",
+          href: `${BASE}/ansatte`,
+          beskrivelse: "Timetypen hver ansatt fører timer som i montørappen, for eksempel elektriker eller lærling.",
+        },
+        {
           label: "Materiell",
           href: `${BASE}/materiell`,
           beskrivelse: "Standardpåslaget som legges på grossistprisen når materiell føres på en ordre.",

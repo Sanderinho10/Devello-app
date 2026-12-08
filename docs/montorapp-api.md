@@ -85,15 +85,23 @@ Første kall etter innlogging. Bruk `timetyper` i timeføringen og
 
 ```json
 {
-  "user": { "id": "uuid", "full_name": "Kari Nordmann", "email": "kari@star.no", "role": "standard" },
+  "user": { "id": "uuid", "full_name": "Kari Nordmann", "email": "kari@star.no", "role": "standard", "standard_timetype_id": "uuid" },
   "company": { "id": "uuid", "name": "Star Elektro AS", "materials_markup_pct": 25 },
   "timetyper": [
-    { "id": "uuid", "name": "Elektriker", "unit_price": 895 },
-    { "id": "uuid", "name": "Lærling", "unit_price": 495 }
+    { "id": "uuid", "name": "Lærling", "unit_price": 495 },
+    { "id": "uuid", "name": "Overtid 50 %", "unit_price": 1342.5 }
   ],
   "api_version": 1
 }
 ```
+
+`timetyper` er per bruker (0076, 0077). Kontoret setter en vanlig timetype
+for selskapet og eventuelt en egen per ansatt under Innstillinger → Ansatte.
+Brukerens standard (egen, ellers den vanlige) står først, og de andre
+standardene (f.eks. «Elektriker» for en lærling) er tatt ut. Tillegg som ingen
+har som standard (overtid, kjøring) er med. Uten standard: alle, som før.
+`user.standard_timetype_id` er `uuid | null`, og mangler fra eldre servere.
+Appen forhåndsvelger den.
 
 Feil: 401; 403 når ordre-modulen er av (vis teksten).
 
@@ -254,7 +262,10 @@ Svar: `201 { "id": "uuid", "order_no": 1043 }`.
 ```
 
 - `work_date` `YYYY-MM-DD`, påkrevd. `hours` 0 < x ≤ 24, påkrevd (`"7,5"`
-  godtas). `price_item_id` må være en av `timetyper`. `note` valgfri.
+  godtas). `price_item_id` må være en aktiv timetype i selskapet; appen viser
+  bare `timetyper`. Serveren avviser ikke en type som er filtrert bort fra
+  brukerens liste, bevisst: en føring i utboksen skal ikke låse seg fast. Låsen
+  til standard timetype gjelder altså i appen, ikke i API-et. `note` valgfri.
 - `user_id` kan sendes av admin for å føre på vegne av andre; standardbruker
   får 403. Uten `user_id` er det alltid en selv.
 - Svar: **201** `TimeEntry` (som i `timer[]` over, uten `user_name`), eller

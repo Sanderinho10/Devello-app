@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { hentTimetypar } from "@/lib/app/lese";
+import { hentStandardTimetypar, standardFor } from "@/lib/timer/standard";
 import { hentHendingar, hentKolleger } from "./hent";
 import { datoarMellom, osloDag } from "./oslo";
 import { lagTimeforslag } from "./timeforslag";
@@ -14,7 +15,7 @@ export interface TimeforslagUt {
   til: string;
   timar: number;
   event_ids: string[];
-  /** Timetypen montøren brukte sist (helst på same ordre), elles den første i lista. */
+  /** Standarden kontoret har sett for montøren, elles den han brukte sist (helst på same ordre), elles den første i lista. */
   price_item_id: string | null;
   time_type_name: string | null;
 }
@@ -41,7 +42,7 @@ export async function hentTimeforslag(
   if (opts.brukarId) foertQ = foertQ.eq("user_id", opts.brukarId);
   if (opts.orderId) foertQ = foertQ.eq("order_id", opts.orderId);
 
-  const [hendingar, { data: foert }, kolleger, timetypar] = await Promise.all([
+  const [hendingar, { data: foert }, kolleger, timetypar, standarder] = await Promise.all([
     hentHendingar(admin, companyId, {
       fra: dagar[0].start,
       til: dagar[dagar.length - 1].slutt,
@@ -51,6 +52,7 @@ export async function hentTimeforslag(
     foertQ,
     hentKolleger(admin, companyId),
     hentTimetypar(admin, companyId),
+    hentStandardTimetypar(admin, companyId),
   ]);
 
   const oppdrag = hendingar.filter((h) => h.kind === "oppdrag" && h.order && h.order.status !== "fakturert" && h.order.status !== "avbrutt");
@@ -75,6 +77,8 @@ export async function hentTimeforslag(
     .limit(500);
   const aktive = new Map(timetypar.map((t) => [t.id, t]));
   const typeFor = (userId: string, orderId: string) => {
+    const standard = standardFor(timetypar, standarder, userId);
+    if (standard) return standard;
     const rader = (siste ?? []).filter((r) => r.user_id === userId && aktive.has(r.price_item_id as string));
     const id = (rader.find((r) => r.order_id === orderId) ?? rader[0])?.price_item_id as string | undefined;
     return (id && aktive.get(id)) || timetypar[0] || null;

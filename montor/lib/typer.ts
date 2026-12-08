@@ -148,8 +148,10 @@ export interface Timetype {
 
 /** GET /api/app/meg */
 export interface Meg {
-  user: { id: string; full_name: string | null; email: string; role: "admin" | "standard" };
+  /** standard_timetype_id: timetypen kontoret har satt (elektriker/lærling). Mangler fra eldre servere. */
+  user: { id: string; full_name: string | null; email: string; role: "admin" | "standard"; standard_timetype_id?: string | null };
   company: { id: string; name: string; materials_markup_pct: number };
+  /** Det montøren kan velge. Har kontoret satt en standard, står den først og de andre ansattes standarder er tatt ut. */
   timetyper: Timetype[];
   api_version: number;
 }

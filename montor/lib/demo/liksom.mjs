@@ -61,6 +61,10 @@ export function lagLiksom({ bildeUrl }) {
     { id: "t0000000-0000-4000-8000-000000000002", name: "Lærling", unit_price: 495 },
     { id: "t0000000-0000-4000-8000-000000000003", name: "Overtid 50 %", unit_price: 1342.5 },
   ];
+  // Standard timetype per ansatt, satt av kontoret (Innstillinger → Ansatte).
+  // Jonas er elektriker, Emma lærling. Appen ser bare sin egen + tillegg.
+  const STANDARD = { [MEG.id]: TIMETYPER[0].id, [KOLLEGA.id]: TIMETYPER[1].id };
+  const MINE_TIMETYPER = [TIMETYPER.find((t) => t.id === STANDARD[MEG.id]), ...TIMETYPER.filter((t) => !Object.values(STANDARD).includes(t.id))];
   const OVERGANGER = { opna: ["paagaar", "ferdig", "avbrutt"], paagaar: ["ferdig", "opna", "avbrutt"], ferdig: ["paagaar", "avbrutt"], fakturert: [], avbrutt: ["opna"] };
 
   let ordreNr = 1040;
@@ -257,7 +261,7 @@ export function lagLiksom({ bildeUrl }) {
     if (epost.startsWith("utenmodul@")) return json(403, { error: "Ordre-modulen er ikke aktivert for dette selskapet." });
     if (skriving && modus.feil) return json(modus.feil, { error: modus.feil >= 500 ? "Serveren er nede (liksom)." : "Avvist av serveren (liksom)." });
 
-    if (sti === "/api/app/meg") return json(200, { user: { ...MEG, email: epost }, company: SELSKAP, timetyper: TIMETYPER, api_version: 1 });
+    if (sti === "/api/app/meg") return json(200, { user: { ...MEG, email: epost, standard_timetype_id: STANDARD[MEG.id] }, company: SELSKAP, timetyper: MINE_TIMETYPER, api_version: 1 });
 
     if (sti === "/api/app/varsel") {
       const liste = [...VARSEL].sort((a, b) => (a.created_at < b.created_at ? 1 : -1));

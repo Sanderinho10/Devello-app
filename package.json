@@ -16,6 +16,7 @@
     "test:gullsett": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/test-gullsett.ts",
     "test:prisvask": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/test-prisvask.ts",
     "test:motor": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/test-motor-v3.ts",
+    "test:timetype": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/test-timetype.ts",
     "test:perioder": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/test-perioder.ts",
     "test:tilgang": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/test-tilgang.ts",
     "test:prismodell": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/test-prismodell.ts",
