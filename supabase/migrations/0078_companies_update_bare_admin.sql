@@ -5,15 +5,12 @@
 -- endre t.d. den vanlege timetypen (0077), påslag, modular og prøvetid for
 -- heile selskapet. Fanga av tryggleiksvakta i samband med 0077.
 --
--- Korleis: policyen blir laga på nytt med krav om admin-rolle i eige selskap.
+-- Korleis: policyen blir endra (alter policy) til å krevje admin-rolle i eige selskap.
 -- All skriving mot companies i appen går med service role (api/company,
 -- api/settings, api/order-settings, api/ansatte/timetype, lib/moduler), som
 -- ikkje blir rørt av RLS. Lesing (companies_select) er uendra.
 
-drop policy if exists companies_update on companies;
-
-create policy companies_update on companies
-  for update
+alter policy companies_update on companies
   using (
     id = auth_company_id()
     and exists (select 1 from users u where u.id = auth.uid() and u.role = 'admin')
