@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { FaneBunn } from "@/components/FaneBunn";
+import { useRullHode } from "@/components/OrdreHode";
 import { Gruppe, Laster, Pille, Rad, Tom } from "@/components/ui";
 import { mengde } from "@/lib/format";
 import { useOrdreMedUtboks } from "@/lib/sporringar";
@@ -21,6 +22,7 @@ const TILBUDSTYPE = { punktpris: "Punktpris", fastpris: "Fastpris", tid_og_mater
  * ordren, og tilbudet står som det er.
  */
 export default function JobbenFane() {
+  const onScroll = useRullHode("jobben");
   const id = useOrdreId();
   const router = useRouter();
   const { sammenslaatt, isPending, isRefetching, refetch, data } = useOrdreMedUtboks(id);
@@ -32,7 +34,7 @@ export default function JobbenFane() {
       {isPending && !data ? (
         <Laster />
       ) : (
-        <ScrollView contentContainerStyle={s.liste} refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={farge.tekstTertiaer} />}>
+        <ScrollView contentContainerStyle={s.liste} onScroll={onScroll} scrollEventThrottle={32} refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={farge.tekstTertiaer} />}>
           <View>
             <View style={s.hode}>
               <Text style={skrift.etikett}>Beskrivelse</Text>

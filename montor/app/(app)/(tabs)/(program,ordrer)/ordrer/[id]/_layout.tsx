@@ -1,7 +1,8 @@
 import { Stack, Tabs } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { OrdreHode } from "@/components/OrdreHode";
+import { OrdreHode, RullKontekst, useRulletePerFane } from "@/components/OrdreHode";
 import { Faner } from "@/components/ui";
+import { tall } from "@/lib/format";
 import { useOrdreMedUtboks } from "@/lib/sporringar";
 import { farge, marg } from "@/lib/tema";
 import { useOrdreId } from "@/lib/useOrdreId";
@@ -24,9 +25,12 @@ export default function OrdreLayout() {
   const { sammenslaatt } = useOrdreMedUtboks(id);
   const tittel = sammenslaatt.ordre ? `Ordre #${sammenslaatt.ordre.order_no}` : "Ordre";
   const aktive = sammenslaatt.materiell.filter((m) => !m.replaced_by).length;
+  // Summen av timene, ikke antall føringer: «Timer 3» ble lest som tre timer.
+  const sumTimer = sammenslaatt.timer.reduce((n, t) => n + t.hours, 0);
+  const { rullet, sett } = useRulletePerFane();
 
   return (
-    <>
+    <RullKontekst.Provider value={sett}>
       <Stack.Screen options={{ title: tittel }} />
       <Tabs
         tabBar={() => null}
@@ -36,11 +40,11 @@ export default function OrdreLayout() {
           return (
             <View style={s.fyll}>
               <View style={s.hode}>
-                <OrdreHode id={id} />
+                <OrdreHode id={id} kompakt={!!rullet[aktiv]} />
                 <Faner
                   valg={[
                     { verdi: "jobben", tekst: sammenslaatt.tilbud ? "Tilbud" : "Jobben" },
-                    { verdi: "timer", tekst: "Timer", tal: sammenslaatt.timer.length },
+                    { verdi: "timer", tekst: "Timer", tal: sumTimer ? `${tall(Math.round(sumTimer * 10) / 10, 1)} t` : undefined },
                     { verdi: "materiell", tekst: "Materiell", tal: aktive },
                     { verdi: "notater", tekst: "Notater", tal: sammenslaatt.notat.length },
                   ]}
@@ -58,7 +62,7 @@ export default function OrdreLayout() {
         <Tabs.Screen name="materiell" options={{ title: "Materiell" }} />
         <Tabs.Screen name="notater" options={{ title: "Notater" }} />
       </Tabs>
-    </>
+    </RullKontekst.Provider>
   );
 }
 

@@ -1,4 +1,4 @@
-import { dagTittel, dato, langDato, fraIsoDato, isoDato, kortNavn, kroner, lesTall, mengde, tall, tallFast, tid, tidsrom, timer } from "./format";
+import { dagTittel, ukeDager, ukenummer, ukeStart, dato, langDato, fraIsoDato, isoDato, kortNavn, kroner, lesTall, mengde, tall, tallFast, tid, tidsrom, timer } from "./format";
 
 const naa = new Date(2026, 8, 28, 12, 0); // 28. sep 2026
 
@@ -85,5 +85,21 @@ describe("program", () => {
     expect(tidsrom(m0, m3, true, naa)).toBe("Hele dagen → ons. 11. nov");
     const e2 = new Date(2026, 10, 10, 14, 0).toISOString();
     expect(tidsrom(s, e2, false, naa)).toBe("09:00 → tir. 10. nov 14:00");
+  });
+});
+
+describe("uke", () => {
+  it("ukenummer etter ISO", () => {
+    expect(ukenummer(new Date(2026, 11, 8))).toBe(50);
+    expect(ukenummer(new Date(2026, 0, 1))).toBe(1);
+    expect(ukenummer(new Date(2027, 0, 1))).toBe(53);
+    expect(ukenummer(new Date(2027, 0, 4))).toBe(1);
+    expect(ukenummer(new Date(2024, 11, 30))).toBe(1);
+  });
+  it("uka starter på mandag", () => {
+    expect(isoDato(ukeStart(new Date(2026, 11, 8)))).toBe("2026-12-07");
+    expect(isoDato(ukeStart(new Date(2026, 11, 13)))).toBe("2026-12-07");
+    expect(isoDato(ukeStart(new Date(2026, 11, 7)))).toBe("2026-12-07");
+    expect(ukeDager(new Date(2026, 11, 7)).map(isoDato)).toEqual(["2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"]);
   });
 });

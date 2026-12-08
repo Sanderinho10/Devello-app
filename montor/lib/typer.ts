@@ -250,3 +250,23 @@ export interface PushData {
   event_id?: string | null;
   order_id?: string | null;
 }
+
+/** GET /api/app/timer — én av mine føringer, på tvers av ordrer og interntid. */
+export interface MinTime {
+  id: string;
+  order_id: string | null;
+  order_no: number | null;
+  order_title: string | null;
+  order_status: OrderStatus | null;
+  internal_activity_id: string | null;
+  activity_name: string | null;
+  /** YYYY-MM-DD. */
+  work_date: string;
+  price_item_id: string | null;
+  time_type_name: string;
+  hours: number;
+  note: string | null;
+  invoice_draft_id: string | null;
+  client_id: string | null;
+  created_at: string;
+}
