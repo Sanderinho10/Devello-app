@@ -9,7 +9,7 @@ export { Kvittering } from "./Kvittering";
 export { Pille, StatusPille, UtboksMerke } from "./Pille";
 export { Faner, Segment } from "./Segment";
 export { Sheet } from "./Sheet";
-export { ArkInnhold, SkjemaArk, useArk } from "./SkjemaArk";
+export { ArkInnhold, SkjemaArk, useArk, useFokusNaarAapen } from "./SkjemaArk";
 export { Skjermhode } from "./Skjermhode";
 export { Sokefelt } from "./Sokefelt";
 export { Stepper } from "./Stepper";

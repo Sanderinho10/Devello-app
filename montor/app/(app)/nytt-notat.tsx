@@ -1,9 +1,9 @@
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import { DEMO } from "@/lib/demo";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { ArkInnhold, Banner, Felt, Knapp, SkjemaArk, useArk } from "@/components/ui";
+import { Image, Pressable, StyleSheet, Text, View, type TextInput } from "react-native";
+import { ArkInnhold, Banner, Felt, Knapp, SkjemaArk, useArk, useFokusNaarAapen } from "@/components/ui";
 import { komprimerOgLagre, slettLokalt, type LagretBilete } from "@/lib/bilete";
 import { kvitter } from "@/lib/kvittering";
 import { farge, radius, skrift } from "@/lib/tema";
@@ -19,6 +19,8 @@ const MAKS_BILDER = 5;
 export default function NyttNotat() {
   const { ordre: ordreId = "" } = useLocalSearchParams<{ ordre: string }>();
   const ark = useArk();
+  const tekstfelt = useRef<ComponentRef<typeof TextInput>>(null);
+  useFokusNaarAapen(ark, tekstfelt);
   const [tekst, setTekst] = useState("");
   const [bilder, setBilder] = useState<LagretBilete[]>([]);
   const [feil, setFeil] = useState<string | null>(null);
@@ -102,7 +104,7 @@ export default function NyttNotat() {
     <SkjemaArk ark={ark} tittel="Nytt notat" ulagra={!!tekst.trim() || bilder.length > 0} bunn={<Knapp tekst="Lagre" stor onPress={lagre} laster={jobber} />}>
       <ArkInnhold contentContainerStyle={s.innhold}>
         {feil ? <Banner tekst={feil} /> : null}
-        <Felt autoFocus multiline value={tekst} onChangeText={setTekst} placeholder="Skriv notatet her" style={s.tekstfelt} />
+        <Felt ref={tekstfelt} multiline value={tekst} onChangeText={setTekst} placeholder="Skriv notatet her" style={s.tekstfelt} />
         {DEMO ? (
           <Text style={skrift.liten}>Bilder er ikke med i demoen.</Text>
         ) : (

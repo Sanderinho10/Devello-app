@@ -1,10 +1,10 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
-import { FlatList, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
+import { FlatList, ScrollView, StyleSheet, Text, View, type TextInput } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useErOffline } from "@/components/Offline";
-import { Banner, Chip, Felt, Gruppe, Knapp, Laster, Rad, Sheet, SkjemaArk, Sokefelt, Stepper, Tom, useArk } from "@/components/ui";
+import { Banner, Chip, Felt, Gruppe, Knapp, Laster, Rad, Sheet, SkjemaArk, Sokefelt, Stepper, Tom, useArk, useFokusNaarAapen } from "@/components/ui";
 import { feilTekst } from "@/lib/api";
 import { advarsel as dunkAdvarsel, lagret as dunkLagret } from "@/lib/haptikk";
 import { kroner, lesTall, mengde as fmtMengde } from "@/lib/format";
@@ -36,6 +36,9 @@ export default function NyMateriell() {
   const [fritekst, setFritekst] = useState(false);
   const [feil, setFeil] = useState<string | null>(null);
   const [tillatelse, beOmTillatelse] = useCameraPermissions();
+  const sokefelt = useRef<ComponentRef<typeof TextInput>>(null);
+  // Søkefeltet får fokus når arket står oppe, og igjen når man kommer tilbake fra skanner eller fritekst.
+  useFokusNaarAapen(ark, sokefelt, !skanner && !fritekst);
 
   // 300 ms debounce på det som skrives.
   useEffect(() => {
@@ -153,7 +156,7 @@ export default function NyMateriell() {
         <View style={s.sokRad}>
           <View style={s.sokFelt}>
             <Sokefelt
-              autoFocus
+              ref={sokefelt}
               placeholder="Navn, merke, elnummer eller EAN"
               value={tekst}
               onChangeText={(t) => {
