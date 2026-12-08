@@ -13,7 +13,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * selskap, eller demokontoen for gjennomgang.
  */
 
-/** Byttes til true om navnet også skal anonymiseres («Tidligere ansatt»). */
+/**
+ * Byttes til true om navnet også skal anonymiseres («Tidligere ansatt»).
+ * Står med vilje: valget ligger hos Noah (arbeidsmiljøloven § 10-7 og
+ * bokføringsloven taler for å beholde navnet på gamle timer).
+ */
 export const ANONYMISER_NAVN = false;
 
 export class KanIkkeSlette extends Error {

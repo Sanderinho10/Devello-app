@@ -61,6 +61,13 @@ begin
 
   -- Selskapet skal ikkje miste tilgangen. Siste admin må gi frå seg rolla
   -- fyrst, og siste brukar i eit selskap må gå via Devello.
+  -- Lås selskapa fyrst, så to siste admins som slettar samstundes ikkje
+  -- begge slepp gjennom.
+  perform 1 from public.companies c
+  where c.id in (select company_id from public.company_memberships where user_id = p_user)
+  order by c.id
+  for update;
+
   for r in
     select m.company_id, c.name
     from public.company_memberships m
@@ -118,7 +125,8 @@ begin
       phone = null,
       encrypted_password = null,
       raw_user_meta_data = '{}'::jsonb,
-      banned_until = 'infinity',
+      -- Endeleg dato: GoTrue les ikkje «infinity».
+      banned_until = now() + interval '100 years',
       deleted_at = now()
   where id = p_user;
 end;

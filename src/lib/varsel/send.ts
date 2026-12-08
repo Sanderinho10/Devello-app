@@ -74,7 +74,8 @@ export async function varsleKalenderendring(
 
     const ids = [...new Set(mottakarar.map((m) => m.userId))];
     const [{ data: brukarar }, { data: tokens }, { data: avsendar }] = await Promise.all([
-      admin.from("users").select("id, email, full_name").in("id", ids),
+      // «*»: tar med deleted_at (0081) når den finnes.
+      admin.from("users").select("*").in("id", ids),
       admin.from("push_tokens").select("token, user_id").in("user_id", ids),
       admin.from("users").select("full_name, email").eq("id", input.avsenderId).maybeSingle(),
     ]);
@@ -84,12 +85,15 @@ export async function varsleKalenderendring(
     }
     const fraNamn = (avsendar?.full_name as string | null)?.trim() || (avsendar?.email as string | undefined) || "Devello";
 
-    const rader = mottakarar.map((m) => {
+    // Slettede kontoer (0081) får ingen varsler, e-post eller push.
+    const slettede = new Set((brukarar ?? []).filter((b) => b.deleted_at).map((b) => b.id as string));
+    const rader = mottakarar.filter((m) => !slettede.has(m.userId)).map((m) => {
       // «Fjerna» skildrar avtalen slik han var; dei andre slik han er no.
       const h = (m.kind === "fjerna_oppdrag" ? input.foer : input.etter) ?? input.foer!;
       const { title, body } = varselTekst(m.kind, h);
       return { m, h, title, body, kanal: [] as string[] };
     });
+    if (rader.length === 0) return;
 
     // Push til dei som har appen.
     const push = rader.flatMap((r) =>

@@ -41,8 +41,9 @@ begin
   insert into companies (id, name, org_nr, moduler, moduler_overstyrt, abonnement_unntak,
                          billing_address_line, billing_postal_code, billing_city, next_order_no, next_customer_no)
   values (v_selskap, 'Devello Demo AS', null, '{tilbud,ordre}', true, true,
-          'Demovegen 1', '0150', 'Oslo', 2001, 101)
-  on conflict (id) do update set moduler = excluded.moduler, moduler_overstyrt = true, abonnement_unntak = true;
+          'Demovegen 1', '0150', 'Oslo', 2005, 105)
+  on conflict (id) do update set moduler = excluded.moduler, moduler_overstyrt = true, abonnement_unntak = true,
+    next_order_no = greatest(companies.next_order_no, 2005), next_customer_no = greatest(companies.next_customer_no, 105);
 
   -- Timetypane montøren kan føre.
   insert into price_lists (id, company_id, kind, name)
@@ -54,15 +55,16 @@ begin
   on conflict (id) do nothing;
   update companies set default_time_type_id = v_elektriker, addon_time_type_ids = array[v_kjoring] where id = v_selskap;
 
-  -- Innloggingane. Kontoret har inga innlogging (ingen passord), det er
-  -- berre eit namn på notat og planlegging.
+  -- Innloggingane. Kontoret har inga innlogging (ingen passord, og ein
+  -- adresse som ikkje kan ta imot e-post), det er berre eit namn på notat
+  -- og planlegging.
   insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
                           raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
                           confirmation_token, recovery_token, email_change_token_new, email_change)
   values ('00000000-0000-0000-0000-000000000000', v_montor, 'authenticated', 'authenticated', v_epost,
           extensions.crypt(v_passord, extensions.gen_salt('bf')), now(),
           '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', ''),
-         ('00000000-0000-0000-0000-000000000000', v_kontor, 'authenticated', 'authenticated', 'kontor@demo.devello.no',
+         ('00000000-0000-0000-0000-000000000000', v_kontor, 'authenticated', 'authenticated', 'kontor@demo.invalid',
           null, now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '')
   on conflict (id) do update set encrypted_password = excluded.encrypted_password, banned_until = null, deleted_at = null
     where auth.users.id = v_montor;
@@ -73,7 +75,7 @@ begin
 
   insert into users (id, company_id, email, full_name, role, phone, sletting_sperra)
   values (v_montor, v_selskap, v_epost, 'Ola Demo', 'standard', null, true),
-         (v_kontor, v_selskap, 'kontor@demo.devello.no', 'Kari Kontor', 'admin', null, false)
+         (v_kontor, v_selskap, 'kontor@demo.invalid', 'Kari Kontor', 'admin', null, false)
   on conflict (id) do update set company_id = excluded.company_id, role = excluded.role,
     full_name = excluded.full_name, sletting_sperra = excluded.sletting_sperra, deleted_at = null;
   insert into company_memberships (user_id, company_id, role)

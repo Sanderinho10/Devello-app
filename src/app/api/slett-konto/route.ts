@@ -42,11 +42,12 @@ export async function POST(request: NextRequest) {
 
     const admin = supabaseAdmin();
     const enTimeSiden = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const { count } = await admin
+    const { count, error: tellFeil } = await admin
       .from("devello_tilbakemeldinger")
       .select("id", { count: "exact", head: true })
       .eq("type", "sletting")
       .gte("created_at", enTimeSiden);
+    if (tellFeil) throw new Error(tellFeil.message);
     if ((count ?? 0) >= MAKS_PER_TIME) {
       return NextResponse.json(
         { error: "Mange forespørsler akkurat nå. Prøv igjen om en time, eller send e-post til post@devello.no." },
@@ -54,12 +55,13 @@ export async function POST(request: NextRequest) {
       );
     }
     // Samme adresse to ganger i timen: ta vare på den første.
-    const { count: fraSamme } = await admin
+    const { count: fraSamme, error: sammeFeil } = await admin
       .from("devello_tilbakemeldinger")
       .select("id", { count: "exact", head: true })
       .eq("type", "sletting")
       .eq("epost", epost)
       .gte("created_at", enTimeSiden);
+    if (sammeFeil) throw new Error(sammeFeil.message);
     if ((fraSamme ?? 0) > 0) return NextResponse.json({ ok: true });
 
     const { data: rad, error: lagreFeil } = await admin
