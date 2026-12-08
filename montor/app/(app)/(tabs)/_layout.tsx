@@ -31,7 +31,7 @@ export default function FaneLayout() {
       }}
     >
       <Tabs.Screen
-        name="index"
+        name="(program)"
         options={{
           title: "Program",
           tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "calendar" : "calendar-outline"} size={24} color={color as string} />,
@@ -40,7 +40,7 @@ export default function FaneLayout() {
         }}
       />
       <Tabs.Screen
-        name="ordrer"
+        name="(ordrer)"
         options={{
           title: "Ordrer",
           tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "briefcase" : "briefcase-outline"} size={24} color={color as string} />,
