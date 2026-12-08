@@ -10,6 +10,8 @@ interface Ansatt {
   epost: string;
   /** price_item_id, eller "" = ikke satt. */
   timetype: string;
+  /** Den lagrede timetypen finnes ikke lenger i en aktiv prisliste. */
+  utgaatt: boolean;
 }
 
 /**
@@ -66,12 +68,16 @@ export function AnsatteTimetype({
 
   const kr = (n: number) => n.toLocaleString("nb-NO", { maximumFractionDigits: 2 });
   const ikkeSatt = ansatte.filter((a) => !valg[a.id]).length;
+  // Typene ingen har som standard, kan alle med standard velge i appen.
+  // Regelen er den samme som i src/lib/timer/standard.ts.
+  const brukt = new Set(Object.values(valg).filter(Boolean));
+  const tillegg = timetyper.filter((t) => !brukt.has(t.id));
 
   return (
     <form onSubmit={lagre}>
       <Panel
         tittel="Timetype per ansatt"
-        hint="Montørappen velger denne av seg selv. Montøren kan ikke bytte den, men kan fortsatt velge tillegg som overtid og kjøring. Husk å endre når en lærling får fagbrev."
+        hint="Montørappen velger denne av seg selv, og montøren kan ikke bytte den. Sett timetype på alle montørene, også elektrikerne. Husk å endre når en lærling får fagbrev."
         flat
         bunn={
           <Lagrelinje
@@ -101,6 +107,9 @@ export function AnsatteTimetype({
                   <td>
                     <div>{a.navn}</div>
                     {a.navn !== a.epost && <div className="tiny muted">{a.epost}</div>}
+                    {a.utgaatt && valg[a.id] === "" && (
+                      <div className="tiny inst-endret">Timetypen finnes ikke lenger i prislisten. Velg på nytt.</div>
+                    )}
                   </td>
                   <td>
                     <select
@@ -127,9 +136,18 @@ export function AnsatteTimetype({
             </tbody>
           </table>
         )}
-        {timetyper.length > 0 && ikkeSatt > 0 && (
+        {timetyper.length > 0 && (
           <div className="inst-panel-innhold tiny muted">
-            {ikkeSatt === 1 ? "1 ansatt" : `${ikkeSatt} ansatte`} uten timetype ser alle timetypene i appen og velger selv.
+            <div>
+              Tillegg alle kan velge i appen:{" "}
+              <strong>{tillegg.length ? tillegg.map((t) => t.name).join(", ") : "ingen"}</strong>. Det er timetypene ingen
+              har som sin standard. Står elektriker eller lærling her, kan alle velge den.
+            </div>
+            {ikkeSatt > 0 && (
+              <div>
+                {ikkeSatt === 1 ? "1 ansatt" : `${ikkeSatt} ansatte`} uten timetype ser alle timetypene i appen og velger selv.
+              </div>
+            )}
           </div>
         )}
       </Panel>

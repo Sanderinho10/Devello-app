@@ -21,7 +21,14 @@ export default async function AnsattePage() {
   const rader = ansatte
     .map((a) => {
       const id = standarder.get(a.id);
-      return { id: a.id, navn: a.full_name?.trim() || a.email, epost: a.email, timetype: id && aktive.has(id) ? id : "" };
+      return {
+        id: a.id,
+        navn: a.full_name?.trim() || a.email,
+        epost: a.email,
+        timetype: id && aktive.has(id) ? id : "",
+        // Lagret standard som ikke lenger er aktiv (ny prisliste o.l.): montøren ser alle typer igjen.
+        utgaatt: !!id && !aktive.has(id),
+      };
     })
     .sort((x, y) => x.navn.localeCompare(y.navn, "nb"));
   return (

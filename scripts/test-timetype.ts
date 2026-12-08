@@ -31,6 +31,12 @@ sjekk("standardFor elektrikar", standardFor(alle, std, "ola")?.id ?? null, "el")
 sjekk("standardFor utan standard", standardFor(alle, std, "kari")?.id ?? null, null);
 sjekk("tom standardliste: alle", ids(timetyparFor(alle, new Map(), "ola")), ["kj", "el", "lae"]);
 
+// Berre lærlingen har fått standard: elektrikar er då ikkje nokon sin standard
+// og blir ståande som tillegg. Ansatte-sida åtvarar om dette.
+const berreLaerling = new Map([["per", "lae"]]);
+sjekk("berre lærling sett: lærling ser elektrikar", ids(timetyparFor(alle, berreLaerling, "per")), ["lae", "kj", "el"]);
+sjekk("berre lærling sett: elektrikar ser alle", ids(timetyparFor(alle, berreLaerling, "ola")), ["kj", "el", "lae"]);
+
 if (feil) {
   console.error(`\n${feil} feil`);
   process.exit(1);

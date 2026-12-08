@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { errorResponse, sessionOr401 } from "@/lib/api";
 import { requireAdmin } from "@/lib/api-admin";
-import { hentTimetype } from "@/lib/ordre/api";
+import { hentTimetypar } from "@/lib/app/lese";
 import { ordreModulEllers403 } from "@/lib/ordre/tilgang";
 import { brukereISelskap } from "@/lib/selskap/medlemskap";
 import { supabaseAdmin } from "@/lib/supabase/server";
@@ -30,7 +30,13 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: "Ingen endringer å lagre." }, { status: 400 });
     }
 
-    const medlemmer = new Set((await brukereISelskap(admin, session.companyId)).map((m) => m.id));
+    const [kolleger, timetyper] = await Promise.all([
+      brukereISelskap(admin, session.companyId),
+      hentTimetypar(admin, session.companyId),
+    ]);
+    const medlemmer = new Set(kolleger.map((m) => m.id));
+    // Samme regel som hentTimetype: aktiv time-rad i en aktiv liste i selskapet.
+    const aktive = new Set(timetyper.map((t) => t.id));
     const rader: { userId: string; typeId: string | null }[] = [];
     for (const e of body.endringer as { user_id?: unknown; price_item_id?: unknown }[]) {
       const userId = typeof e?.user_id === "string" ? e.user_id : "";
@@ -41,11 +47,10 @@ export async function PATCH(request: NextRequest) {
         rader.push({ userId, typeId: null });
         continue;
       }
-      const type = await hentTimetype(admin, session.companyId, e.price_item_id);
-      if (!type) {
+      if (typeof e.price_item_id !== "string" || !aktive.has(e.price_item_id)) {
         return NextResponse.json({ error: "Velg en timetype fra timeprislisten." }, { status: 400 });
       }
-      rader.push({ userId, typeId: type.id });
+      rader.push({ userId, typeId: e.price_item_id });
     }
 
     for (const r of rader) {

@@ -9,6 +9,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  *   ikkje er standard for nokon i selskapet (Overtid, Kjøring o.l.).
  *   Elektrikar ser altså ikkje «Lærling», og lærlingen ikkje «Elektriker».
  * - Har montøren ingen standard, ser han alle — som før.
+ *
+ * Kva som er «tillegg» blir rekna ut frå kva andre har som standard. Difor
+ * må kontoret setje timetype på alle montørane; Ansatte-sida viser kva som
+ * blir ståande som tillegg. Låsen gjeld i appen: POST /api/orders/[id]/timer
+ * godtek framleis alle aktive timetypar, så ein føring i utboksen ikkje låser
+ * seg fast.
  */
 
 export interface TimetypeRad {
