@@ -2,7 +2,7 @@ import { KrevOrdre } from "../_deler/OrdreSjekk";
 import { AnsatteTimetype } from "../_deler/AnsatteTimetype";
 import { hentTimetypar } from "@/lib/app/lese";
 import { brukereISelskap } from "@/lib/selskap/medlemskap";
-import { hentStandardTimetypar } from "@/lib/timer/standard";
+import { hentStandardTimetypar, tilleggFor } from "@/lib/timer/standard";
 import { currentSession, supabaseAdmin, supabaseServer } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +39,15 @@ export default async function AnsattePage() {
         timetyper={timetyper}
         vanlig={vanlig && aktive.has(vanlig) ? vanlig : ""}
         vanligUtgaatt={!!vanlig && !aktive.has(vanlig)}
+        tillegg={
+          standarder.tillegg
+            ? tilleggFor(timetyper, standarder).map((t) => t.id)
+            : // Ikke valgt ennå: foreslå som migrasjon 0079 — ingen grunntimepris (elektriker, lærling, montør) som tillegg.
+              tilleggFor(timetyper, standarder)
+                .filter((t) => !/elektriker|lærling|montør/i.test(t.name))
+                .map((t) => t.id)
+        }
+        tilleggValgt={standarder.tillegg !== null}
         erAdmin={me?.role === "admin"}
       />
     </KrevOrdre>

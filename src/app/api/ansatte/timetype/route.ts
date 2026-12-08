@@ -10,7 +10,9 @@ import { supabaseAdmin } from "@/lib/supabase/server";
  * Standard timetype per ansatt (Innstillinger → Ansatte).
  *
  * Bare administrator. Body: { vanlig?: price_item_id | null,
- * endringer?: [{ user_id, price_item_id | null }] }.
+ * endringer?: [{ user_id, price_item_id | null }], tillegg?: price_item_id[] }.
+ * «tillegg» er timetypene montørene kan velge i tillegg (kjøring, overtid),
+ * 0079. En timetype kan ikke både være tillegg og noens vanlige timetype.
  * «vanlig» er timetypen alle uten egen får (companies, 0077). Per ansatt:
  * null = følger den vanlige. Både brukeren og timetypen sjekkes mot
  * selskapet i sesjonen — en id fra klienten er aldri nok alene.
@@ -28,10 +30,11 @@ export async function PATCH(request: NextRequest) {
     if (avvist) return avvist;
 
     const raa: unknown = await request.json().catch(() => null);
-    const body = (raa && typeof raa === "object" ? raa : {}) as { endringer?: unknown; vanlig?: unknown };
+    const body = (raa && typeof raa === "object" ? raa : {}) as { endringer?: unknown; vanlig?: unknown; tillegg?: unknown };
     const endringer = body.endringer ?? [];
     const harVanlig = "vanlig" in body;
-    if (!Array.isArray(endringer) || endringer.length > 500 || (endringer.length === 0 && !harVanlig)) {
+    const harTillegg = "tillegg" in body;
+    if (!Array.isArray(endringer) || endringer.length > 500 || (endringer.length === 0 && !harVanlig && !harTillegg)) {
       return NextResponse.json({ error: "Ingen endringer å lagre." }, { status: 400 });
     }
 
@@ -65,6 +68,30 @@ export async function PATCH(request: NextRequest) {
       rader.push({ userId, typeId: e.price_item_id });
     }
 
+    let tillegg: string[] | null = null;
+    if (harTillegg) {
+      if (!Array.isArray(body.tillegg) || body.tillegg.length > 200 || !body.tillegg.every((t) => typeof t === "string" && aktive.has(t))) {
+        return NextResponse.json({ error: "Tilleggene må være timetyper fra timeprislisten." }, { status: 400 });
+      }
+      tillegg = [...new Set(body.tillegg as string[])];
+    }
+
+    // Samme timetype kan ikke både være tillegg og noens vanlige: da ville elektrikeren kunne velge lærlingpris igjen.
+    const { data: naa } = await admin.from("companies").select("default_time_type_id").eq("id", session.companyId).maybeSingle();
+    const endeligVanlig = harVanlig ? vanlig : ((naa?.default_time_type_id as string | null) ?? null);
+    if (tillegg) {
+      if (endeligVanlig && tillegg.includes(endeligVanlig)) {
+        return NextResponse.json({ error: "Den vanlige timetypen kan ikke også være et tillegg." }, { status: 400 });
+      }
+      if (rader.some((r) => r.typeId && tillegg!.includes(r.typeId))) {
+        return NextResponse.json({ error: "Et tillegg kan ikke være en ansatts timetype." }, { status: 400 });
+      }
+    }
+
+    if (harTillegg) {
+      const { error } = await admin.from("companies").update({ addon_time_type_ids: tillegg }).eq("id", session.companyId);
+      if (error) throw new Error(error.message);
+    }
     if (harVanlig) {
       const { error } = await admin.from("companies").update({ default_time_type_id: vanlig }).eq("id", session.companyId);
       if (error) throw new Error(error.message);

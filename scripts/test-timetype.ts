@@ -6,13 +6,17 @@
  * Krev ingen database. Regelen avgjer kva pris kunden blir fakturert,
  * så ein feil her gir feil faktura utan at nokon merkar det.
  */
-import { standardFor, timetyparFor, type Standarder } from "@/lib/timer/standard";
+import { standardFor, tilleggFor, timetyparFor, type Standarder } from "@/lib/timer/standard";
 
 const EL = { id: "el", name: "Timepris elektriker", unit_price: 1190 };
 const LAE = { id: "lae", name: "Timepris lærling", unit_price: 760 };
 const KJ = { id: "kj", name: "Kjøring", unit_price: 450 };
 const alle = [KJ, EL, LAE];
-const S = (brukere: [string, string][], selskap: string | null = null): Standarder => ({ brukere: new Map(brukere), selskap });
+const S = (brukere: [string, string][], selskap: string | null = null, tillegg: string[] | null = null): Standarder => ({
+  brukere: new Map(brukere),
+  selskap,
+  tillegg: tillegg ? new Set(tillegg) : null,
+});
 const std = S([["ola", "el"], ["per", "lae"], ["gammal", "sletta"]]);
 
 let feil = 0;
@@ -44,6 +48,16 @@ sjekk("vanleg: utan eigen får elektrikar", ids(timetyparFor(alle, vanleg, "kari
 sjekk("vanleg: lærling ser ikkje elektrikar", ids(timetyparFor(alle, vanleg, "per")), ["lae", "kj"]);
 sjekk("vanleg: eigen utgått → vanleg", standardFor(alle, S([["gammal", "sletta"]], "el"), "gammal")?.id ?? null, "el");
 sjekk("vanleg utgått, ingen eigen: alle", ids(timetyparFor(alle, S([], "sletta"), "kari")), ["kj", "el", "lae"]);
+
+// Avkryssa tillegg (0079): berre dei, uansett kva som er standard for nokon.
+const avkryssa = S([], "el", ["kj"]);
+sjekk("avkryssa: elektrikar ser ikkje lærling", ids(timetyparFor(alle, avkryssa, "ola")), ["el", "kj"]);
+sjekk("avkryssa: lærling ser eigen + kjøring", ids(timetyparFor(alle, S([["per", "lae"]], "el", ["kj"]), "per")), ["lae", "kj"]);
+sjekk("avkryssa tom liste: berre eigen", ids(timetyparFor(alle, S([], "el", []), "ola")), ["el"]);
+sjekk("avkryssa, utan standard: alle", ids(timetyparFor(alle, S([], null, ["kj"]), "kari")), ["kj", "el", "lae"]);
+sjekk("tilleggFor gammal regel tek med lærling", ids(tilleggFor(alle, S([], "el"))), ["kj", "lae"]);
+sjekk("tilleggFor avkryssa", ids(tilleggFor(alle, avkryssa)), ["kj"]);
+sjekk("tilleggFor: vanleg er aldri tillegg", ids(tilleggFor(alle, S([], "el", ["kj", "el"]))), ["kj"]);
 
 if (feil) {
   console.error(`\n${feil} feil`);
