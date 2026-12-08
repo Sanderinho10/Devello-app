@@ -54,8 +54,16 @@ export default function NyTime() {
     if (meg) lesSist(meg.user.id).then(setSist);
   }, [meg]);
 
-  const timetyper = useMemo(() => sorterEtterSist(meg?.timetyper ?? [], sist), [meg, sist]);
-  // Sist brukte (eller første) er valgt til montøren trykker på en annen.
+  // Timetypen kontoret har satt (elektriker/lærling) står først og er valgt.
+  // Serveren har alt tatt de andre ansattes standarder ut av lista, så
+  // montøren kan bare legge til tillegg som overtid og kjøring.
+  const standardId = meg?.user.standard_timetype_id ?? null;
+  const timetyper = useMemo(() => {
+    const sortert = sorterEtterSist(meg?.timetyper ?? [], sist);
+    const standard = sortert.find((t) => t.id === standardId);
+    return standard ? [standard, ...sortert.filter((t) => t !== standard)] : sortert;
+  }, [meg, sist, standardId]);
+  // Standarden (ellers sist brukte eller første) er valgt til montøren trykker på en annen.
   const timetypeId = timetyper.some((t) => t.id === valgtTimetypeId) ? valgtTimetypeId : (timetyper[0]?.id ?? null);
 
   const erIDag = isoDato(datoValgt) === isoDato(iDag);
@@ -130,6 +138,9 @@ export default function NyTime() {
           ) : (
             <Banner slag="info" tekst="Selskapet har ingen timetyper i timeprislisten. Kontoret må legge inn en." />
           )}
+          {timetyper.some((t) => t.id === standardId) ? (
+            <Text style={skrift.under}>{timetyper[0].name} er satt av kontoret.</Text>
+          ) : null}
         </View>
 
         <View style={s.del}>
