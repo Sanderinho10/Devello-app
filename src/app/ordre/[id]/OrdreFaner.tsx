@@ -32,7 +32,7 @@ export function OrdreFaner({ orderId, usetteEndringar = 0 }: { orderId: string; 
             <span
               className="fane-merke"
               title={usetteEndringar === 1 ? "1 ny endring fra tilbudet" : `${usetteEndringar} nye endringer fra tilbudet`}
-              aria-label={`${usetteEndringar} nye endringer fra tilbudet`}
+              aria-label={usetteEndringar === 1 ? "1 ny endring fra tilbudet" : `${usetteEndringar} nye endringer fra tilbudet`}
             >
               {usetteEndringar}
             </span>

@@ -42,7 +42,9 @@ export default async function NotatSide({ params }: { params: Promise<{ id: stri
       userId={session!.userId}
       erAdmin={meg?.role === "admin"}
       usette={((notat ?? []) as OrderNote[])
-        .filter((n) => erEndringsNotat(n.text) && !n.seen_at && n.user_id !== session!.userId)
+        // Samme regel som tellingen på fanen (lib/ordre/notatSett). Uten
+        // kolonnen (før 0080) er ingenting «nytt».
+        .filter((n) => erEndringsNotat(n.text) && "seen_at" in n && !n.seen_at && !!n.user_id && n.user_id !== session!.userId)
         .map((n) => n.id)}
       notat={((notat ?? []) as OrderNote[]).map((n) => ({
         ...n,

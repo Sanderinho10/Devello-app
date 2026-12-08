@@ -19,7 +19,8 @@ import type { MaterialEntry } from "@/lib/types";
  *
  * Eieren (den som førte linja) eller en administrator — samme regel som for
  * timer og notat. Sjekken ligger her og ikke i RLS: skriving går med service
- * role, og det er API-et som vet hvem som spør.
+ * role, og det er API-et som vet hvem som spør. Linjer uten eier (fra
+ * leverandørfaktura, registered_by null) kan bare en administrator endre.
  */
 async function hentLinje(
   admin: ReturnType<typeof supabaseAdmin>,
