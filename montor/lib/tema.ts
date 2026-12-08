@@ -58,7 +58,8 @@ export const skrift = {
   under: { fontSize: 15, letterSpacing: -0.1, color: farge.tekstSekundaer } as TextStyle,
   liten: { fontSize: 13, color: farge.tekstSekundaer } as TextStyle,
   /** Liten etikett over felt og grupper — som .label i nettappen. */
-  etikett: { fontSize: 12, fontWeight: "600", letterSpacing: 0.6, textTransform: "uppercase", color: farge.tekstTertiaer } as TextStyle,
+  // Mørkere grå enn nettappen: #86868b på bakgrunnen var 3,3:1 og ble borte i sollys. Nå ca. 4,7:1.
+  etikett: { fontSize: 12, fontWeight: "600", letterSpacing: 0.6, textTransform: "uppercase", color: farge.tekstSekundaer } as TextStyle,
   stortTall: { fontSize: 52, fontWeight: "700", letterSpacing: -1.5, color: farge.tekst, ...tabellTall } as TextStyle,
 } as const;
 

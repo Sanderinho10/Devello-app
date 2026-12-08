@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { FaneBunn } from "@/components/FaneBunn";
+import { useRullHode } from "@/components/OrdreHode";
 import { Banner, Gruppe, Knapp, Laster, Pille, Rad, Sheet, Tom, UtboksMerke } from "@/components/ui";
 import { api, feilTekst } from "@/lib/api";
 import { mengde } from "@/lib/format";
@@ -13,6 +14,7 @@ import { slett as slettUtboks } from "@/lib/utboks/db";
 
 /** Materiell på ordren. Linjer fra faktura er låst; egne manuelle kan slettes med et trykk. */
 export default function MateriellFane() {
+  const onScroll = useRullHode("materiell");
   const id = useOrdreId();
   const router = useRouter();
   const meg = useMeg().data;
@@ -51,7 +53,7 @@ export default function MateriellFane() {
       {isPending && !data ? (
         <Laster />
       ) : (
-        <ScrollView contentContainerStyle={s.liste} refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={farge.tekstTertiaer} />}>
+        <ScrollView contentContainerStyle={s.liste} onScroll={onScroll} scrollEventThrottle={32} refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={farge.tekstTertiaer} />}>
           {feil ? <Banner tekst={feil} /> : null}
           {linjer.length === 0 ? (
             <Tom ikon="cube-outline" tekst="Ingen materiell ført ennå" under="Søk i katalogen eller skann strekkoden på varen." />

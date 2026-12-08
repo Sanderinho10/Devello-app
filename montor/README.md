@@ -199,8 +199,11 @@ app/                         expo-router — hver fil er en skjerm
   logg-inn.tsx
   (app)/_layout.tsx          stack: fanene nederst, skjemaene som modaler over hele appen
   (app)/(tabs)/_layout.tsx   Program · Ordrer · Meg (merket på Meg = usendt i utboksen)
-  (app)/(tabs)/index.tsx     programmet (i dag + 14 dager) og timeforslag
-  (app)/(tabs)/ordrer/       ordrelista, og én ordre: hode + fanene Timer · Materiell · Notater
+  (app)/(tabs)/(program)/    stack: programmet (i dag + 14 dager) og timeforslag
+  (app)/(tabs)/(ordrer)/     stack: ordrelista
+  (app)/(tabs)/(program,ordrer)/ordrer/[id]/
+                             én ordre: hode + fanene Tilbud · Timer · Materiell · Notater. Delt rute:
+                             finnes i begge stackene, så tilbake går til fanen man åpnet den fra
   (app)/(tabs)/meg.tsx       hvem som er innlogget, utboksen, logg ut
   (app)/ny-time.tsx          modal, ?ordre=<id> (+ dato, timar, timetype fra et timeforslag)
   (app)/ny-materiell.tsx     modal, ?ordre=<id>: søk/skann → mengde, eller fritekst

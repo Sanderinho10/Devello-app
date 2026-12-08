@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { api } from "./api";
-import type { Bilete, FilLenke, KalenderHending, MaterialEntry, Meg, OrderNote, OrderStatus, OrdreIApp, OrdreIListe, SokTreff, TilbudIApp, TimeEntry, Timeforslag, VarselSvar } from "./typer";
+import type { Bilete, FilLenke, KalenderHending, MaterialEntry, Meg, MinTime, OrderNote, OrderStatus, OrdreIApp, OrdreIListe, SokTreff, TilbudIApp, TimeEntry, Timeforslag, VarselSvar } from "./typer";
 import { useUtboksForOrdre } from "./utboks/db";
 import type { BiletePayload, MateriellPayload, NotatPayload, StatusPayload, TimePayload, UtboksRad } from "./utboks/typer";
 
@@ -19,6 +19,8 @@ export const nokler = {
   kalender: (alle: boolean) => ["kalender", alle ? "alle" : "mine"] as const,
   timeforslag: ["timeforslag"] as const,
   varsel: ["varsel"] as const,
+  /** Alle uker: ["mine-timer"]; én uke: ["mine-timer", fra, til]. */
+  mineTimer: (fra?: string, til?: string) => (fra && til ? (["mine-timer", fra, til] as const) : (["mine-timer"] as const)),
 };
 
 export function useMeg() {
@@ -57,6 +59,14 @@ export function useKalender(alle: boolean) {
       const q = `fra=${encodeURIComponent(fra.toISOString())}&til=${encodeURIComponent(til.toISOString())}${alle ? "&alle=1" : ""}`;
       return (await api<{ hendingar: KalenderHending[] }>(`/api/app/kalender?${q}`)).hendingar;
     },
+  });
+}
+
+/** Mine timer fra og med fra til og med til (YYYY-MM-DD), alle ordrer og interntid. */
+export function useMineTimer(fra: string, til: string) {
+  return useQuery({
+    queryKey: nokler.mineTimer(fra, til),
+    queryFn: async () => (await api<{ timer: MinTime[] }>(`/api/app/timer?fra=${fra}&til=${til}`)).timer,
   });
 }
 
@@ -290,5 +300,16 @@ export function useInvaliderOrdre() {
   return (id: string) => {
     qc.invalidateQueries({ queryKey: nokler.ordre(id) });
     qc.invalidateQueries({ queryKey: nokler.ordrar });
+  };
+}
+
+/** Etter at en timeføring er endret eller slettet: ordren, ukeoversikten og timeforslagene. */
+export function useInvaliderTimer() {
+  const qc = useQueryClient();
+  return (ordreId: string | null) => {
+    if (ordreId) qc.invalidateQueries({ queryKey: nokler.ordre(ordreId) });
+    qc.invalidateQueries({ queryKey: nokler.ordrar });
+    qc.invalidateQueries({ queryKey: nokler.mineTimer() });
+    qc.invalidateQueries({ queryKey: nokler.timeforslag });
   };
 }

@@ -1,12 +1,53 @@
-import { Alert, Linking, Platform, StyleSheet, Text, View } from "react-native";
+import { createContext, useCallback, useContext, useRef, useState } from "react";
+import { Linking, Platform, Pressable, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { OfflineBanner } from "@/components/Offline";
-import { Banner, Knapp, StatusPille, UtboksMerke } from "@/components/ui";
+import { Banner, Ikon, Knapp, Sheet, StatusPille, UtboksMerke, type IkonNavn } from "@/components/ui";
 import { feilTekst } from "@/lib/api";
 import { kvitter } from "@/lib/kvittering";
 import { useOrdreMedUtboks } from "@/lib/sporringar";
-import { skrift, tabellTall } from "@/lib/tema";
-import { leggTil } from "@/lib/utboks/db";
+import { farge, skrift, tabellTall, trykk } from "@/lib/tema";
+import { alle, leggTil, slett } from "@/lib/utboks/db";
 import { kjoer } from "@/lib/utboks/motor";
+
+/** Så lenge «Ferdig» venter i utboksen før den sendes — litt lenger enn kvitteringen med «Angre» står. */
+const ANGRE_MS = 7000;
+
+// --- hodet krymper når fanen under rulles ---------------------------------
+
+type Settar = (fane: string, rullet: boolean) => void;
+export const RullKontekst = createContext<Settar | null>(null);
+
+/**
+ * onScroll for en fane på ordren: rulles den ned, krymper hodet til én
+ * linje; tilbake på toppen kommer hele hodet igjen. To terskler, så hodet
+ * ikke blafrer når innholdet flytter seg idet hodet endrer høyde.
+ */
+export function useRullHode(fane: string) {
+  const sett = useContext(RullKontekst);
+  return useCallback(
+    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const y = e.nativeEvent.contentOffset.y;
+      if (y > 48) sett?.(fane, true);
+      else if (y <= 4) sett?.(fane, false);
+    },
+    [sett, fane],
+  );
+}
+
+/** Holder rede på hvilke faner som er rullet ned. Ordre-layouten eier den. */
+export function useRulletePerFane() {
+  const [rullet, setRullet] = useState<Record<string, boolean>>({});
+  const sett = useCallback<Settar>((fane, r) => setRullet((g) => (!!g[fane] === r ? g : { ...g, [fane]: r })), []);
+  return { rullet, sett };
+}
+
+function IkonKnapp({ ikon, tekst, onPress }: { ikon: IkonNavn; tekst: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={tekst} onPress={onPress} style={({ pressed }) => [s.ikonKnapp, pressed && s.ikonKnappTrykket]}>
+      <Ikon navn={ikon} storleik={20} farge={farge.aksent} />
+    </Pressable>
+  );
+}
 
 /**
  * Hva, hvem og hvor — og knappene montøren trenger med én hånd: ring, kart
@@ -14,10 +55,18 @@ import { kjoer } from "@/lib/utboks/motor";
  * igjen gjøres på kontoret. «Ferdig» er der også før jobben er startet —
  * en liten jobb gjøres ofte på ett besøk. Kontoret ser ferdige ordrer i
  * lista «Klare til fakturering».
+ *
+ * Hodet skal ta lite plass: Ring og Kart er ikonknapper på linja øverst, og
+ * når fanen under rulles, krymper hodet til status og tittel (kompakt).
+ * «Ferdig» er en dempet knapp med bekreftelse, og sendes først etter noen
+ * sekunder, så den kan angres fra kvitteringen.
  */
-export function OrdreHode({ id }: { id: string }) {
+export function OrdreHode({ id, kompakt = false }: { id: string; kompakt?: boolean }) {
   const { sammenslaatt, error, data, refetch } = useOrdreMedUtboks(id);
   const ordre = sammenslaatt.ordre;
+  const [spoerFerdig, setSpoerFerdig] = useState(false);
+  // Sperre mot dobbelttrykk i arket: to statusrader ville gitt en feilet rad i utboksen.
+  const ferdigSendt = useRef(false);
 
   const ring = () => {
     if (ordre?.customer_phone) Linking.openURL(`tel:${ordre.customer_phone.replace(/\s/g, "")}`);
@@ -29,17 +78,31 @@ export function OrdreHode({ id }: { id: string }) {
     Linking.openURL(Platform.OS === "ios" ? `maps:?q=${q}` : Platform.OS === "android" ? `geo:0,0?q=${q}` : `https://maps.apple.com/?q=${q}`);
   };
 
-  const settStatus = async (status: "paagaar" | "ferdig") => {
-    await leggTil({ ordre_id: id, type: "status", payload: { status } });
-    kvitter(status === "ferdig" ? "Merket som ferdig" : "Jobben er startet");
+  const start = async () => {
+    await leggTil({ ordre_id: id, type: "status", payload: { status: "paagaar" } });
+    kvitter("Jobben er startet");
     kjoer();
   };
 
-  const merkFerdig = () => {
-    Alert.alert("Er jobben ferdig?", "Ordren havner hos kontoret som klar til fakturering. Du kan fortsatt føre timer og materiell på den.", [
-      { text: "Avbryt", style: "cancel" },
-      { text: "Ferdig", onPress: () => settStatus("ferdig") },
-    ]);
+  const ferdig = async () => {
+    if (ferdigSendt.current) return;
+    ferdigSendt.current = true;
+    setSpoerFerdig(false);
+    const rad = await leggTil({ ordre_id: id, type: "status", payload: { status: "ferdig" }, vent_ms: ANGRE_MS });
+    kjoer();
+    kvitter("Merket som ferdig", {
+      tekst: "Angre",
+      onPress: async () => {
+        const naa = (await alle()).find((r) => r.id === rad.id);
+        if (naa && naa.status === "venter") {
+          await slett(rad.id);
+          ferdigSendt.current = false;
+          kvitter("Angret");
+        } else {
+          kvitter("For sent å angre. Be kontoret åpne ordren igjen.");
+        }
+      },
+    });
   };
 
   const kanStarte = sammenslaatt.lovlege_overgangar.includes("paagaar") && ordre?.status === "opna";
@@ -54,33 +117,60 @@ export function OrdreHode({ id }: { id: string }) {
           <View style={s.rad}>
             <StatusPille status={ordre.status} />
             <UtboksMerke rad={sammenslaatt.ventendeStatus ?? undefined} />
-            <Text style={[skrift.under, tabellTall, s.nr]} numberOfLines={1}>
-              #{ordre.order_no} · {ordre.customer_name}
-            </Text>
+            {kompakt ? (
+              <Text style={[skrift.overskrift, s.fyll]} numberOfLines={1}>
+                {ordre.title}
+              </Text>
+            ) : (
+              <Text style={[skrift.under, tabellTall, s.fyll]} numberOfLines={1}>
+                #{ordre.order_no} · {ordre.customer_name}
+              </Text>
+            )}
+            {ordre.customer_phone ? <IkonKnapp ikon="call" tekst="Ring kunden" onPress={ring} /> : null}
+            {ordre.site_address ? <IkonKnapp ikon="navigate" tekst="Vis i kart" onPress={kart} /> : null}
           </View>
-          <Text style={skrift.tittel}>{ordre.title}</Text>
-          {ordre.site_address ? <Text style={skrift.under}>{ordre.site_address}</Text> : null}
-          <View style={s.knapper}>
-            {ordre.customer_phone ? <Knapp tekst="Ring" ikon="call" variant="sekundaer" onPress={ring} style={s.knapp} /> : null}
-            {ordre.site_address ? <Knapp tekst="Kart" ikon="navigate" variant="sekundaer" onPress={kart} style={s.knapp} /> : null}
-          </View>
-          {kanStarte || kanFerdig ? (
-            <View style={s.steg}>
-              {kanStarte ? <Knapp tekst="Start jobben" ikon="play" variant="tonet" onPress={() => settStatus("paagaar")} style={s.knapp} /> : null}
-              {kanFerdig ? <Knapp tekst="Ferdig" ikon="checkmark" variant={kanStarte ? "sekundaer" : "tonet"} onPress={merkFerdig} style={s.knapp} /> : null}
-            </View>
-          ) : null}
+          {kompakt ? null : (
+            <>
+              <Text style={skrift.tittel} numberOfLines={2}>
+                {ordre.title}
+              </Text>
+              {ordre.site_address ? (
+                <Text style={skrift.under} numberOfLines={1}>
+                  {ordre.site_address}
+                </Text>
+              ) : null}
+              {kanStarte || kanFerdig ? (
+                <View style={s.steg}>
+                  {kanStarte ? <Knapp tekst="Start jobben" ikon="play" variant="tonet" onPress={start} style={s.fyll} /> : null}
+                  {kanFerdig ? <Knapp tekst="Merk ferdig" ikon="checkmark" variant="sekundaer" onPress={() => {
+                        ferdigSendt.current = false;
+                        setSpoerFerdig(true);
+                      }}
+                    /> : null}
+                </View>
+              ) : null}
+            </>
+          )}
         </>
       ) : null}
+
+      <Sheet synlig={spoerFerdig} onLukk={() => setSpoerFerdig(false)} tittel="Er jobben ferdig?" under={ordre ? `#${ordre.order_no} · ${ordre.title}` : undefined}>
+        <Text style={skrift.kropp}>Ordren havner hos kontoret som klar til fakturering. Du kan fortsatt føre timer og materiell på den.</Text>
+        <View style={s.arkKnapper}>
+          <Knapp tekst="Ja, jobben er ferdig" stor onPress={ferdig} />
+          <Knapp tekst="Avbryt" variant="sekundaer" stor onPress={() => setSpoerFerdig(false)} />
+        </View>
+      </Sheet>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  wrap: { gap: 6 },
+  wrap: { gap: 4 },
   rad: { flexDirection: "row", alignItems: "center", gap: 8 },
-  nr: { flex: 1 },
-  knapper: { flexDirection: "row", gap: 8, marginTop: 8 },
-  steg: { flexDirection: "row", gap: 8 },
-  knapp: { flex: 1 },
+  fyll: { flex: 1 },
+  steg: { flexDirection: "row", gap: 8, marginTop: 6 },
+  ikonKnapp: { width: trykk.minste, height: trykk.minste - 8, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: farge.aksentMyk },
+  ikonKnappTrykket: { opacity: 0.6 },
+  arkKnapper: { gap: 8, marginTop: 8 },
 });
