@@ -80,6 +80,8 @@ export interface NyRad {
   avhengig_av?: string | null;
   /** Bruk en ferdig laget client_id når andre rader skal peke på den (bilde → notat). */
   client_id?: string;
+  /** Vent så mange millisekunder før raden sendes — gir montøren tid til å angre. */
+  vent_ms?: number;
 }
 
 export function nyClientId(): string {
@@ -100,7 +102,7 @@ export async function leggTil(ny: NyRad): Promise<UtboksRad> {
     feil: null,
     forsok: 0,
     laga_kl: new Date().toISOString(),
-    neste_forsok_kl: null,
+    neste_forsok_kl: ny.vent_ms ? new Date(Date.now() + ny.vent_ms).toISOString() : null,
     server_id: null,
     bruker_id: brukerId,
   });
@@ -114,6 +116,19 @@ export async function oppdater(
   felt: Partial<Pick<UtboksRad, "status" | "feil" | "forsok" | "neste_forsok_kl" | "server_id" | "payload">>,
 ): Promise<void> {
   await lager.oppdater(id, felt);
+  await lesInn();
+}
+
+/**
+ * Rett en rad som ennå ikke er sendt. Nekter når motoren holder på å sende
+ * den — da er det for sent, og rettingen må gjøres på serverraden etterpå.
+ * En rad som feilet, legges tilbake i køen med de nye verdiene.
+ */
+export async function rettPayload(id: number, payload: Payload): Promise<void> {
+  const rad = (await lesInn()).find((r) => r.id === id);
+  if (!rad) throw new Error("Føringen er allerede sendt. Lukk og åpne den på nytt.");
+  if (rad.status === "sender") throw new Error("Føringen sendes akkurat nå. Prøv igjen om et øyeblikk.");
+  await lager.oppdater(id, { payload: JSON.stringify(payload), status: "venter", feil: null, forsok: 0, neste_forsok_kl: null });
   await lesInn();
 }
 

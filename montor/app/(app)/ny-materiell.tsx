@@ -228,6 +228,7 @@ function MengdeArk({ vare, onLukk, onLeggTil }: { vare: SokTreff | null; onLukk:
       {vare ? (
         <>
           <Stepper verdi={mengde} onChange={setMengde} steg={1} enhet={vare.unit} />
+          <MengdeHurtig enhet={vare.unit} mengde={mengde} onVelg={setMengde} />
           <Knapp
             tekst="Legg til"
             stor
@@ -246,6 +247,27 @@ function MengdeArk({ vare, onLukk, onLeggTil }: { vare: SokTreff | null; onLukk:
         </>
       ) : null}
     </Sheet>
+  );
+}
+
+const METER = [10, 25, 50, 100];
+
+/** Kabel føres i meter: 47 m er mange trykk på +. Hurtigvalg for meter, og et hint om at tallet kan skrives inn. */
+function MengdeHurtig({ enhet, mengde, onVelg }: { enhet: string; mengde: number; onVelg: (n: number) => void }) {
+  const meter = enhet.trim().toLowerCase() === "m";
+  return (
+    <View style={s.hurtigWrap}>
+      {meter ? (
+        <View style={s.enheter}>
+          {METER.map((n) => (
+            <View key={n} style={s.enhet}>
+              <Chip tekst={`${n} m`} valgt={mengde === n} onPress={() => onVelg(n)} />
+            </View>
+          ))}
+        </View>
+      ) : null}
+      <Text style={[skrift.liten, s.hint]}>Trykk på tallet for å skrive inn mengden.</Text>
+    </View>
   );
 }
 
@@ -289,6 +311,7 @@ function Fritekst({
           <Text style={skrift.etikett}>Mengde</Text>
           <View style={s.tallKort}>
             <Stepper verdi={mengde} onChange={setMengde} steg={1} enhet={enhet} />
+            <MengdeHurtig enhet={enhet} mengde={mengde} onVelg={setMengde} />
             <View style={s.enheter}>
               {ENHETER.map((e) => (
                 <View key={e} style={s.enhet}>
@@ -320,6 +343,8 @@ const s = StyleSheet.create({
   del: { gap: 8 },
   tallKort: { backgroundColor: farge.flate, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: farge.kant, padding: 14, gap: 14 },
   enheter: { flexDirection: "row", gap: 8 },
+  hurtigWrap: { gap: 8 },
+  hint: { textAlign: "center" },
   enhet: { flex: 1 },
   bunn: { paddingHorizontal: marg, paddingTop: 10, gap: 2, backgroundColor: farge.bakgrunn, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: farge.kantSterk },
   kamera: { flex: 1, backgroundColor: "#000", justifyContent: "flex-end" },

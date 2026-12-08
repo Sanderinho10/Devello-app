@@ -3,22 +3,36 @@ import { lagret } from "./haptikk";
 
 /**
  * Kvitteringen som står øverst et øyeblikk når noe er lagret: «7,5 t lagret».
- * Én om gangen; en ny erstatter den som står.
+ * Én om gangen; en ny erstatter den som står. Med en handling («Angre»)
+ * står den lenger, så montøren rekker å trykke.
  */
-let gjeldende: { tekst: string; nr: number } | null = null;
+export interface Handling {
+  tekst: string;
+  onPress: () => void;
+}
+
+let gjeldende: { tekst: string; nr: number; handling?: Handling } | null = null;
 let teller = 0;
 let tidsur: ReturnType<typeof setTimeout> | null = null;
 const lyttere = new Set<() => void>();
 
-export function kvitter(tekst: string) {
-  gjeldende = { tekst, nr: ++teller };
-  lagret();
+function varsle() {
   for (const l of lyttere) l();
+}
+
+export function kvitter(tekst: string, handling?: Handling, ms = handling ? 6000 : 2200) {
+  gjeldende = { tekst, nr: ++teller, handling };
+  lagret();
+  varsle();
   if (tidsur) clearTimeout(tidsur);
-  tidsur = setTimeout(() => {
-    gjeldende = null;
-    for (const l of lyttere) l();
-  }, 2200);
+  tidsur = setTimeout(skjulKvittering, ms);
+}
+
+export function skjulKvittering() {
+  if (tidsur) clearTimeout(tidsur);
+  tidsur = null;
+  gjeldende = null;
+  varsle();
 }
 
 function abonner(l: () => void) {

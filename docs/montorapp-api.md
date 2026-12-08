@@ -484,6 +484,47 @@ møter eller fravær), avrundet til nærmeste kvarter. `price_item_id` er
 timetypen montøren brukte sist (helst på samme ordre); `null` når selskapet
 ikke har timetyper.
 
+## GET /api/app/timer — timene mine for uka
+
+Alle føringene til den innloggede i en periode, på tvers av ordrer og
+interntid. Brukes av ukeoversikten under Meg.
+
+```
+GET /api/app/timer?fra=2026-12-07&til=2026-12-13
+```
+
+Uten datoer: de siste 7 dagene til og med i dag (maks 62 dager, høyst 500 føringer). Bare egne
+føringer, filtrert på selskapet i sesjonen.
+
+```json
+{
+  "fra": "2026-12-07",
+  "til": "2026-12-13",
+  "timer": [
+    {
+      "id": "uuid",
+      "order_id": "uuid",
+      "order_no": 1001,
+      "order_title": "Nytt sikringsskap",
+      "order_status": "paagaar",
+      "internal_activity_id": null,
+      "activity_name": null,
+      "work_date": "2026-12-08",
+      "price_item_id": "uuid",
+      "time_type_name": "Elektriker",
+      "hours": 7.5,
+      "note": "Montert skap",
+      "invoice_draft_id": null,
+      "client_id": "uuid",
+      "created_at": "2026-12-08T15:02:11Z"
+    }
+  ]
+}
+```
+
+Retting fra appen går med `PATCH /api/orders/{order_id}/timer/{id}` (se
+over). Interntid og fakturerte føringer vises, men kan ikke rettes i appen.
+
 ## POST /api/app/push-token — varsler
 
 Når sjefen setter montøren på et oppdrag, flytter det eller tar ham av det,

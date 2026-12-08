@@ -87,7 +87,10 @@ export async function kjoer(): Promise<void> {
         await fjernSendt(rad.id);
         queryClient?.invalidateQueries({ queryKey: ["ordre", rad.ordre_id] });
         queryClient?.invalidateQueries({ queryKey: ["ordrar"] });
-        if (rad.type === "time") queryClient?.invalidateQueries({ queryKey: ["timeforslag"] });
+        if (rad.type === "time") {
+          queryClient?.invalidateQueries({ queryKey: ["timeforslag"] });
+          queryClient?.invalidateQueries({ queryKey: ["mine-timer"] });
+        }
         if (rad.type === "status") queryClient?.invalidateQueries({ queryKey: ["kalender"] });
         continue;
       }

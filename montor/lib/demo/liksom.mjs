@@ -302,6 +302,18 @@ export function lagLiksom({ bildeUrl }) {
       });
     }
 
+    if (sti === "/api/app/timer") {
+      const til = url.searchParams.get("til") ?? dato(kl(0, 12));
+      const fra = url.searchParams.get("fra") ?? til;
+      const timer = TIMER.filter((t) => t.user_id === MEG.id && t.work_date >= fra && t.work_date <= til)
+        .sort((a, b) => (a.work_date < b.work_date ? 1 : a.work_date > b.work_date ? -1 : a.created_at < b.created_at ? 1 : -1))
+        .map((t) => {
+          const o = ORDRAR.find((x) => x.id === t.order_id);
+          return { id: t.id, order_id: t.order_id, order_no: o?.order_no ?? null, order_title: o?.title ?? null, order_status: o?.status ?? null, internal_activity_id: null, activity_name: null, work_date: t.work_date, price_item_id: t.price_item_id, time_type_name: t.time_type_name, hours: t.hours, note: t.note, invoice_draft_id: t.invoice_draft_id, client_id: t.client_id, created_at: t.created_at };
+        });
+      return json(200, { fra, til, timer });
+    }
+
     if (sti === "/api/grossist/sok") {
       const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
       if (!q) return json(200, { items: [] });
@@ -333,6 +345,30 @@ export function lagLiksom({ bildeUrl }) {
 
       const tabell = { timer: TIMER, materiell: MATERIELL, notat: NOTAT, dokumenter: DOKUMENT }[del];
       if (fil && m === "GET") return json(200, { url: bildeUrl, expires_in: 300 });
+
+      if (radId && m === "PATCH" && del === "timer") {
+        const rad = TIMER.find((r) => r.id === radId && r.order_id === id);
+        if (!rad) return json(404, { error: "Fant ikke timeføringen" });
+        if (rad.invoice_draft_id) return json(400, { error: "Timene er fakturert og kan ikke endres." });
+        if (rad.user_id !== MEG.id && MEG.role !== "admin") return json(403, { error: "Du kan bare endre dine egne timer." });
+        if (body.work_date !== undefined) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(body.work_date ?? "")) return json(400, { error: "Ugyldig dato." });
+          rad.work_date = body.work_date;
+        }
+        if (body.hours !== undefined) {
+          const timar = Number(body.hours);
+          if (!(timar > 0 && timar <= 24)) return json(400, { error: "Timer må være mellom 0 og 24." });
+          rad.hours = timar;
+        }
+        if (body.note !== undefined) rad.note = typeof body.note === "string" && body.note.trim() ? body.note.trim() : null;
+        if (body.price_item_id !== undefined) {
+          const type = TIMETYPER.find((x) => x.id === body.price_item_id);
+          if (!type) return json(400, { error: "Ukjent timetype." });
+          Object.assign(rad, { price_item_id: type.id, time_type_name: type.name, unit_price: type.unit_price });
+        }
+        rad.updated_at = naa();
+        return json(200, rad);
+      }
 
       if (radId && m === "DELETE") {
         const i = tabell.findIndex((r) => r.id === radId && r.order_id === id);

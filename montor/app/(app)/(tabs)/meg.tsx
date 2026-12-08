@@ -1,11 +1,13 @@
 import Constants from "expo-constants";
 import { useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useQueryClient } from "@tanstack/react-query";
+import { Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { MineTimer } from "@/components/MineTimer";
 import { Avatar, Gruppe, Ikon, Knapp, Pille, Rad, Sheet, Skjermhode, type IkonNavn } from "@/components/ui";
 import { mengde, tid, timer } from "@/lib/format";
 import { kvitter } from "@/lib/kvittering";
 import { avregistrerPush } from "@/lib/push";
-import { useMeg, useOrdrar } from "@/lib/sporringar";
+import { nokler, useMeg, useOrdrar } from "@/lib/sporringar";
 import { supabase } from "@/lib/supabase";
 import { farge, marg, skrift, tabellTall } from "@/lib/tema";
 import { antall, proevIgjen, slett, useUtboks } from "@/lib/utboks/db";
@@ -46,8 +48,15 @@ function statusTekst(r: UtboksRad): string {
   return r.feil && r.feil !== "Ingen dekning" ? `Prøver igjen · ${r.feil}` : "Sendes når du har dekning";
 }
 
-/** Hvem som er innlogget, utboksen, og «Logg ut». Versjonsnummer nederst. */
+/** Hvem som er innlogget, timene mine for uka, utboksen, og «Logg ut». Versjonsnummer nederst. */
 export default function Meg() {
+  const qc = useQueryClient();
+  const [oppdaterer, setOppdaterer] = useState(false);
+  const oppdater = async () => {
+    setOppdaterer(true);
+    await qc.invalidateQueries({ queryKey: nokler.mineTimer() });
+    setOppdaterer(false);
+  };
   const meg = useMeg().data;
   const ordrar = useOrdrar().data ?? [];
   const utboks = useUtboks();
@@ -86,7 +95,7 @@ export default function Meg() {
   return (
     <View style={s.fyll}>
       <Skjermhode tittel="Meg" />
-      <ScrollView contentContainerStyle={s.innhold}>
+      <ScrollView contentContainerStyle={s.innhold} refreshControl={<RefreshControl refreshing={oppdaterer} onRefresh={oppdater} tintColor={farge.tekstTertiaer} />}>
         <Gruppe>
           <Rad>
             <View style={s.profil}>
@@ -107,6 +116,11 @@ export default function Meg() {
             <Text style={skrift.kropp}>Selskap</Text>
           </Rad>
         </Gruppe>
+
+        <View style={s.del}>
+          <Text style={[skrift.etikett, s.delTittel]}>Timene mine</Text>
+          <MineTimer />
+        </View>
 
         <Gruppe tittel="Utboks" hoyre={utboks.length ? `${n.venter + n.sender} venter · ${n.feil} feilet` : undefined}>
           {utboks.length === 0 ? (
@@ -198,4 +212,6 @@ const s = StyleSheet.create({
   hjelp: { marginTop: -12, paddingHorizontal: 4 },
   bunn: { marginTop: 8, gap: 14, alignItems: "center" },
   arkKnapper: { gap: 8 },
+  del: { gap: 8 },
+  delTittel: { paddingHorizontal: 4 },
 });

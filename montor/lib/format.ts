@@ -152,3 +152,28 @@ export function ukedagStor(d: Date): string {
   const n = UKEDAGER_LANGE[d.getDay()];
   return n[0].toUpperCase() + n.slice(1);
 }
+
+/** Mandagen i uka datoen ligger i, klokka 00:00. Uka starter på mandag i Norge. */
+export function ukeStart(d: Date): Date {
+  const m = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  m.setDate(m.getDate() - ((m.getDay() + 6) % 7));
+  return m;
+}
+
+/** ISO-ukenummeret (uke 1 er uka med årets første torsdag). */
+export function ukenummer(d: Date): number {
+  // Torsdagen i samme uke avgjør hvilket år uka hører til.
+  const torsdag = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  torsdag.setUTCDate(torsdag.getUTCDate() + 3 - ((torsdag.getUTCDay() + 6) % 7));
+  const nyttaar = Date.UTC(torsdag.getUTCFullYear(), 0, 1);
+  return 1 + Math.floor((torsdag.getTime() - nyttaar) / 86_400_000 / 7);
+}
+
+/** De sju dagene i uka, mandag først. */
+export function ukeDager(mandag: Date): Date[] {
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(mandag);
+    d.setDate(mandag.getDate() + i);
+    return d;
+  });
+}

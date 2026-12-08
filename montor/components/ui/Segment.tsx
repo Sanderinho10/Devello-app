@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { valg as dunk } from "@/lib/haptikk";
 import { farge, radius, skyggeLiten } from "@/lib/tema";
 
 interface Props<T extends string> {
-  valg: { verdi: T; tekst: string; tal?: number }[];
+  /** tal: antall («3») eller en ferdig tekst («19,5 t»). */
+  valg: { verdi: T; tekst: string; tal?: number | string }[];
   verdi: T;
   onChange: (v: T) => void;
 }
@@ -40,7 +41,8 @@ export function Segment<T extends string>({ valg, verdi, onChange }: Props<T>) {
  */
 export function Faner<T extends string>({ valg, verdi, onChange }: Props<T>) {
   return (
-    <View style={s.faner} accessibilityRole="tablist">
+    // Ruller sideveis om fanene ikke får plass på en smal telefon, i stedet for å bli klemt.
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.fanerRamme} contentContainerStyle={s.faner} accessibilityRole="tablist">
       {valg.map((v) => {
         const aktiv = v.verdi === verdi;
         return (
@@ -60,7 +62,7 @@ export function Faner<T extends string>({ valg, verdi, onChange }: Props<T>) {
           </Pressable>
         );
       })}
-    </View>
+    </ScrollView>
   );
 }
 
@@ -71,7 +73,8 @@ const s = StyleSheet.create({
   tekst: { fontSize: 15, fontWeight: "500", letterSpacing: -0.1, color: farge.tekstSekundaer },
   aktivTekst: { color: farge.tekst, fontWeight: "600" },
   // 22, ikke 28: fire faner (Tilbud · Timer · Materiell · Notater) skal få plass på en smal telefon.
-  faner: { flexDirection: "row", gap: 22, borderBottomWidth: 1, borderBottomColor: farge.kantSterk },
+  fanerRamme: { flexGrow: 0, borderBottomWidth: 1, borderBottomColor: farge.kantSterk },
+  faner: { flexDirection: "row", gap: 22 },
   fane: { flexDirection: "row", alignItems: "baseline", gap: 6, minHeight: 46, paddingTop: 12, paddingHorizontal: 2, marginBottom: -1, borderBottomWidth: 2, borderBottomColor: "transparent" },
   faneAktiv: { borderBottomColor: farge.tekst },
   faneTekst: { fontSize: 16, letterSpacing: -0.2, color: farge.tekstSekundaer },

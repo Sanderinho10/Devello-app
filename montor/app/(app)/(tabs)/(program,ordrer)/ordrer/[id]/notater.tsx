@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Miniatyr } from "@/components/Bilde";
 import { FaneBunn } from "@/components/FaneBunn";
+import { useRullHode } from "@/components/OrdreHode";
 import { Avatar, Gruppe, Laster, Rad, Tom, UtboksMerke } from "@/components/ui";
 import { tid } from "@/lib/format";
 import { useOrdreMedUtboks } from "@/lib/sporringar";
@@ -10,6 +11,7 @@ import { useOrdreId } from "@/lib/useOrdreId";
 
 /** Notater med bilder, nyeste først. Trykk på et bilde → fullskjerm. */
 export default function NotaterFane() {
+  const onScroll = useRullHode("notater");
   const id = useOrdreId();
   const router = useRouter();
   const { sammenslaatt, isPending, isRefetching, refetch, data } = useOrdreMedUtboks(id);
@@ -19,7 +21,7 @@ export default function NotaterFane() {
       {isPending && !data ? (
         <Laster />
       ) : (
-        <ScrollView contentContainerStyle={s.liste} refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={farge.tekstTertiaer} />}>
+        <ScrollView contentContainerStyle={s.liste} onScroll={onScroll} scrollEventThrottle={32} refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={farge.tekstTertiaer} />}>
           {sammenslaatt.notat.length === 0 ? (
             <Tom ikon="chatbubble-ellipses-outline" tekst="Ingen notater ennå" under="Skriv det kontoret og kollegaene bør vite, gjerne med bilde." />
           ) : (
