@@ -569,6 +569,25 @@ merket på ikonet.
 `POST /api/app/varsel/lest` med `{ "ids": ["uuid"] }` merker de valgte som
 lest; med `{}` merkes alle.
 
+## DELETE /api/konto — slett kontoen min
+
+Brukes av «Slett kontoen min» på Meg (Google Play og App Store krever det).
+Sletter bare den innloggede sin egen konto. Virker også uten aktivt abonnement.
+
+Body: `{ "bekreft": "slett" }`
+
+| Status | Betyr |
+|---|---|
+| 200 `{ "ok": true }` | Kontoen er slettet. Økta er død på serveren: logg ut lokalt (`signOut({ scope: "local" })`), ikke kall flere endepunkter. |
+| 400 | `bekreft` mangler. |
+| 401 | Ikke innlogget. |
+| 409 `{ "error": "…" }` | Kan ikke slettes: siste administrator, eneste bruker i selskapet, eller demokontoen for gjennomgang. Vis `error` som den er. |
+
+Slettes: innlogging, e-post, telefon, push-tokens, varsler, kommende kalenderoppdrag, signatur.
+Beholdes med navnet: timer, materiell, notater, bilder og dokumenter (selskapets timelister og
+fakturagrunnlag). Databasefunksjonen `slett_konto` (migrasjon 0081) gjør alt i én transaksjon.
+Uten innlogging: nettsiden `/slett-konto` (skjema, lagres som type «sletting» på /devello/tilbakemeldinger).
+
 ## Anbefalt flyt i appen
 
 1. Innlogging → `GET /api/app/meg` (cache `timetyper` og påslag), og

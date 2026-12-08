@@ -14,8 +14,8 @@
 --                          Ein gjennomgang som trykker «Slett» skal ikkje
 --                          øydeleggje neste gjennomgang.
 --   slett_konto(uuid)      gjer alt i éin transaksjon: sjekkar siste admin,
---                          fjernar e-post, telefon, push, varsel og framtidige
---                          kalenderoppdrag, og stengjer innlogginga i auth
+--                          fjernar e-post, telefon, push, varsel, signatur og
+--                          framtidige kalenderoppdrag, og stengjer innlogginga i auth
 --                          (økter, identitetar, e-post og passord). auth-rada
 --                          blir ståande, elles ville cascade på users slette
 --                          notata og time_entries (restrict) stoppe alt.
@@ -85,7 +85,7 @@ begin
         join public.users u3 on u3.id = m3.user_id
         where m3.company_id = r.company_id and m3.user_id <> p_user and u3.deleted_at is null
       ) then
-        raise exception 'Du er eneste administrator i %. Gjør en kollega til administrator under Selskap → Medlemmer før du sletter kontoen.', r.name
+        raise exception 'Du er eneste administrator i %. Kontakt Devello på post@devello.no for å overføre administratorrollen før du sletter kontoen.', r.name
           using errcode = 'P0001';
       else
         raise exception 'Du er eneste bruker i %. Kontakt Devello på post@devello.no for å avslutte selskapets konto.', r.name
@@ -112,6 +112,9 @@ begin
   using public.calendar_events e
   where e.id = ceu.event_id and ceu.user_id = p_user and e.starts_at > now();
   update public.stock_locations set user_id = null where user_id = p_user;
+  -- Signaturen kan ikkje lenger setjast på nye dokument. Signerte dokument
+  -- har biletet inne i PDF-en. Fila i lagringa fjernar api/konto etterpå.
+  delete from public.company_signatures where user_id = p_user;
 
   -- Innlogginga. Økter fyrst, så eit gyldig token sluttar å verke med ein gong
   -- (getUser krev at økta finst).

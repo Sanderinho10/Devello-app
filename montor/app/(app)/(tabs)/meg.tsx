@@ -195,10 +195,14 @@ export default function Meg() {
       </ScrollView>
 
       <Sheet synlig={sletteArk} onLukk={lukkSletteArk} tittel="Slett kontoen din?" under={meg?.user.email ?? ""}>
-        <Text style={skrift.kropp}>Innloggingen, e-postadressen, telefonnummeret og varslene dine slettes med en gang. Du kan ikke angre.</Text>
+        <Text style={skrift.kropp}>
+          Innloggingen, e-postadressen og telefonnummeret ditt slettes med en gang, sammen med varsler, kommende kalenderoppdrag og signaturen
+          din. Du kan ikke angre.
+        </Text>
         <Text style={skrift.under}>
-          Timer, materiell og notater du har ført, tilhører {meg?.company.name ?? "arbeidsgiveren din"} og blir stående med navnet ditt. Det er
-          timelister og fakturagrunnlag som arbeidsgiveren må ta vare på.
+          Timer, materiell, notater, bilder og dokumenter du har ført på ordrer, blir stående med navnet ditt. Det er timelister og
+          fakturagrunnlag for {meg?.company.name ?? "arbeidsgiveren din"}, som bestemmer hvor lenge de lagres, vanligvis fem år etter utgangen av
+          regnskapsåret. Mer om hva som slettes: app.devello.no/slett-konto
         </Text>
         {usendteNaa > 0 ? (
           <Text style={[skrift.kropp, s.feil]}>
