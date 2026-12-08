@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export function OrdreFaner({ orderId }: { orderId: string }) {
+/**
+ * Fanene på ordren. usetteEndringar er endringer fra tilbudet (Meld endring)
+ * som ingen andre enn forfatteren har sett: rødt tall på Notater.
+ */
+export function OrdreFaner({ orderId, usetteEndringar = 0 }: { orderId: string; usetteEndringar?: number }) {
   const pathname = usePathname();
   const base = `/ordre/${orderId}`;
   const faner = [
@@ -24,6 +28,15 @@ export function OrdreFaner({ orderId }: { orderId: string }) {
       {faner.map((f) => (
         <Link key={f.href} href={f.href} className={`type-option${f === aktiv ? " active" : ""}`}>
           {f.label}
+          {f.href === `${base}/notat` && usetteEndringar > 0 && (
+            <span
+              className="fane-merke"
+              title={usetteEndringar === 1 ? "1 ny endring fra tilbudet" : `${usetteEndringar} nye endringer fra tilbudet`}
+              aria-label={`${usetteEndringar} nye endringer fra tilbudet`}
+            >
+              {usetteEndringar}
+            </span>
+          )}
         </Link>
       ))}
     </div>

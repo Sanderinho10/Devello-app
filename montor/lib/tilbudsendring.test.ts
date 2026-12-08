@@ -1,4 +1,4 @@
-import { endringsNotat } from "./tilbudsendring";
+import { endringsNotat, erEndringsNotat } from "./tilbudsendring";
 
 const linje = (description: string, quantity: number, ny: number, unit = "stk") => ({ description, quantity, ny, unit });
 
@@ -23,5 +23,17 @@ describe("endringsNotat", () => {
 
   it("ser bort fra ugyldige antall", () => {
     expect(endringsNotat([linje("Stikkontakt", 4, Number.NaN), linje("Bryter", 2, -1)], "")).toBeNull();
+  });
+});
+
+describe("erEndringsNotat", () => {
+  it("kjenner igjen notatet Meld endring lager, også med bare kommentar", () => {
+    expect(erEndringsNotat(endringsNotat([], "Kunden ville ha to stikk til"))).toBe(true);
+    expect(erEndringsNotat(endringsNotat([{ description: "Stikk", unit: "stk", quantity: 4, ny: 6 }], ""))).toBe(true);
+  });
+  it("vanlige notater er ikke endringer", () => {
+    expect(erEndringsNotat("Gammelt skap hadde skrusikringer.")).toBe(false);
+    expect(erEndringsNotat("")).toBe(false);
+    expect(erEndringsNotat(null)).toBe(false);
   });
 });

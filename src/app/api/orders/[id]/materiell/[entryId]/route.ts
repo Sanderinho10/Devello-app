@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { errorResponse, sessionOr401 } from "@/lib/api";
-import { ordreForSkriving, tal } from "@/lib/ordre/api";
+import { erAdmin, ordreForSkriving, tal } from "@/lib/ordre/api";
 import { paaslagFraSalspris, round2, salspris } from "@/lib/ordre/summering";
 import { supabaseAdmin, type SessionContext } from "@/lib/supabase/server";
 import type { MaterialEntry } from "@/lib/types";
@@ -16,6 +16,10 @@ import type { MaterialEntry } from "@/lib/types";
  *   leser et påslag på 25 % ved siden av en pris som er noe annet. Uten
  *   kostpris (fritekst) står påslaget som det var; det er uansett bare
  *   informasjon der.
+ *
+ * Eieren (den som førte linja) eller en administrator — samme regel som for
+ * timer og notat. Sjekken ligger her og ikke i RLS: skriving går med service
+ * role, og det er API-et som vet hvem som spør.
  */
 async function hentLinje(
   admin: ReturnType<typeof supabaseAdmin>,
@@ -38,6 +42,9 @@ async function hentLinje(
   }
   if ((entry as MaterialEntry).invoice_draft_id) {
     return NextResponse.json({ error: "Linjen er fakturert og kan ikke endres." }, { status: 400 });
+  }
+  if ((entry as MaterialEntry).registered_by !== session.userId && !(await erAdmin(admin, session))) {
+    return NextResponse.json({ error: "Du kan bare endre dine egne materiellinjer." }, { status: 403 });
   }
   return entry as MaterialEntry;
 }
