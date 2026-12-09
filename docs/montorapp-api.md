@@ -413,7 +413,8 @@ curl -H "Authorization: Bearer $TOKEN" "https://app.devello.no/api/orders/$ORDER
 
 ## GET /api/app/kalender — programmet mitt
 
-Avtalene montøren er satt opp på. Uten `fra`/`til`: i dag og 14 dager fram
+Avtalene montøren er satt opp på, og avtaler uten deltakere (gjelder hele
+firmaet, `deltakarar` er tom). Uten `fra`/`til`: i dag og 14 dager fram
 (maks 120 dager). `alle=1` tar med hele firmaets kalender.
 
 ```

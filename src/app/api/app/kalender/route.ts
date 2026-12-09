@@ -10,8 +10,9 @@ import { supabaseAdmin } from "@/lib/supabase/server";
  *
  *   GET /api/app/kalender?fra=<ISO>&til=<ISO>[&alle=1]
  *
- * Utan fra/til: i dag og 14 dagar fram. Utan alle=1: berre avtalane
- * brukaren er med på. Avtalane har ordren med, så appen kan opne han.
+ * Utan fra/til: i dag og 14 dagar fram. Utan alle=1: avtalane brukaren
+ * er med på, og avtalar utan deltakarar (heile firmaet, t.d. eit møte).
+ * Avtalane har ordren med, så appen kan opne han.
  */
 export async function GET(request: NextRequest) {
   const session = await sessionOr401();
@@ -36,6 +37,7 @@ export async function GET(request: NextRequest) {
       fra,
       til,
       brukarId: p.get("alle") === "1" ? null : session.userId,
+      medFelles: true,
     });
     return NextResponse.json({ hendingar });
   } catch (err) {
