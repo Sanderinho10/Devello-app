@@ -57,16 +57,27 @@ export async function hentKolleger(
 
 /**
  * Avtalane som overlappar [fra, til). Med brukarId: berre dei brukaren er
- * med på. Med orderId: berre dei på ordren (og då utan tidsrom om fra/til
- * er null).
+ * med på. Med medFelles i tillegg: òg avtalar utan deltakarar, som gjeld
+ * heile firmaet (same regel som kalenderen på nett). Med orderId: berre dei
+ * på ordren (og då utan tidsrom om fra/til er null).
  */
 export async function hentHendingar(
   admin: SupabaseClient,
   companyId: string,
-  opts: { fra: Date | null; til: Date | null; brukarId?: string | null; orderId?: string | null; id?: string },
+  opts: {
+    fra: Date | null;
+    til: Date | null;
+    brukarId?: string | null;
+    medFelles?: boolean;
+    orderId?: string | null;
+    id?: string;
+  },
 ): Promise<KalenderHending[]> {
+  // Med felles kan ikkje deltakarlista snevre inn spørjinga på førehand:
+  // «ingen deltakarar» finst ikkje som rad. Då filtrerer vi etterpå.
+  const filtrerEtterpaa = Boolean(opts.brukarId && opts.medFelles);
   let eventIds: string[] | null = null;
-  if (opts.brukarId) {
+  if (opts.brukarId && !filtrerEtterpaa) {
     const { data } = await admin
       .from("calendar_event_users")
       .select("event_id")
@@ -95,7 +106,14 @@ export async function hentHendingar(
   if (error) throw new Error(error.message);
   const namn = new Map(kolleger.map((k) => [k.id, k.navn]));
 
-  return (data ?? []).map((r) => {
+  const rader = filtrerEtterpaa
+    ? (data ?? []).filter((r) => {
+        const d = (r.calendar_event_users ?? []) as { user_id: string }[];
+        return d.length === 0 || d.some((x) => x.user_id === opts.brukarId);
+      })
+    : (data ?? []);
+
+  return rader.map((r) => {
     const o = r.orders as unknown as KalenderOrdre | KalenderOrdre[] | null;
     const order = Array.isArray(o) ? (o[0] ?? null) : o;
     const deltakarar = ((r.calendar_event_users ?? []) as { user_id: string }[])
