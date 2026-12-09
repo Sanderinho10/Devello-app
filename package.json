@@ -42,7 +42,8 @@
     "ftp:hent": "node --env-file=.env.local --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/hent-fra-ftp.ts",
     "test:lager": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/test-lager.ts",
     "test:kalender": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/test-kalender.ts",
-    "test:kunde-go": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/test-kunde-go.ts"
+    "test:kunde-go": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/test-kunde-go.ts",
+    "test:brand-sti": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/test-brand-sti.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.117.1",
