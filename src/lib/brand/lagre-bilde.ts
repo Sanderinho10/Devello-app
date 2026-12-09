@@ -35,6 +35,40 @@ const TILLATT_MIME: Record<string, true> = {
   "image/svg+xml": true,
 };
 
+/**
+ * Endelsen i lagringsstien, slått opp fra den validerte content-typen.
+ *
+ * Aldri fra filnavnet: det kommer fra klienten (også fra den åpne
+ * registreringen), og storage-js limer stien rett inn i URL-en. «%2e%2e» blir
+ * «..» i fetch, og opplastingen — med service role — havner da utenfor bøtta
+ * (revisjon 2026-12-07, T-del1-09).
+ */
+const ENDELSE_FOR: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "image/svg+xml": "svg",
+};
+
+/** Den eneste formen en lagringssti for merkevarebilder kan ha. */
+const LAGRINGSSTI =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/(logo|signatur)-\d+\.(png|jpg|webp|gif|svg)$/i;
+
+/** Bygger stien og nekter alt som ikke har den forventede formen. */
+export function lagringssti(
+  companyId: string,
+  type: "logo" | "signatur",
+  contentType: string,
+  tidspunkt: number = Date.now(),
+): string {
+  const endelse = ENDELSE_FOR[contentType];
+  if (!endelse) throw new UgyldigBilde("Bildet må være PNG, JPG, WEBP, GIF eller SVG.");
+  const path = `${companyId}/${type}-${tidspunkt}.${endelse}`;
+  if (!LAGRINGSSTI.test(path)) throw new Error("Ugyldig lagringssti for bildet.");
+  return path;
+}
+
 /** Feil brukeren har skyld i, og skal få se ordrett. Blir 400, ikke 500. */
 export class UgyldigBilde extends Error {
   constructor(message: string) {
@@ -97,11 +131,9 @@ export async function lagreMerkevarebilde(
   const forrige = (brand as Record<string, string | null> | null)?.[kolonne] ?? null;
 
   // Tidsstempel i navnet, ellers ville nettleseren vist det gamle bildet fra
-  // cachen etter en utskifting.
-  const endelse =
-    (input.filnavn.split(".").pop() ?? "").toLowerCase() ||
-    contentType.split("/")[1].replace("+xml", "");
-  const path = `${input.companyId}/${input.type}-${Date.now()}.${endelse}`;
+  // cachen etter en utskifting. Endelsen kommer fra content-typen, aldri fra
+  // filnavnet — se ENDELSE_FOR.
+  const path = lagringssti(input.companyId, input.type, contentType);
 
   const { error: uploadError } = await admin.storage
     .from(BUCKET)
