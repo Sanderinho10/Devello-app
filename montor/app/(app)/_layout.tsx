@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Stack, useRouter } from "expo-router";
 import { useEffect } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Banner, Knapp, Kvittering, Laster } from "@/components/ui";
 import { ApiFeil, feilTekst } from "@/lib/api";
@@ -34,6 +34,12 @@ const ARK = {
   contentStyle: { backgroundColor: "transparent" },
 } as const;
 
+
+/** Sperreskjermene når ikke Meg: slettingen må likevel kunne startes (Google Play). */
+const aapneSletting = () => {
+  Linking.openURL("https://app.devello.no/slett-konto").catch(() => {});
+};
+
 export default function AppLayout() {
   const meg = useMeg();
   const inn = useSafeAreaInsets();
@@ -53,6 +59,7 @@ export default function AppLayout() {
         <Text style={skrift.tittel}>Ordre-modulen er ikke aktivert</Text>
         <Text style={skrift.under}>{meg.error.melding}</Text>
         <Knapp tekst="Logg ut" variant="sekundaer" stor onPress={() => supabase.auth.signOut()} />
+        <Knapp tekst="Slett kontoen min" variant="lenke" onPress={aapneSletting} />
       </View>
     );
   }
@@ -64,6 +71,7 @@ export default function AppLayout() {
           <>
             <Banner tekst={feilTekst(meg.error)} slag={meg.error instanceof ApiFeil ? "feil" : "advarsel"} handling="Prøv igjen" onHandling={() => meg.refetch()} />
             <Knapp tekst="Logg ut" variant="sekundaer" stor onPress={() => supabase.auth.signOut()} />
+        <Knapp tekst="Slett kontoen min" variant="lenke" onPress={aapneSletting} />
           </>
         ) : (
           <Laster />

@@ -38,10 +38,15 @@ export default async function OrdreSide({
   const supabase = await supabaseServer();
   // Saksbehandler og hovedansvarlig velges blant alle i selskapet. Den som
   // opprettet ordren er forslaget.
-  const kolleger = (await brukereISelskap(supabase, ordre.company_id))
-    .map((k) => ({ id: k.id, navn: k.full_name?.trim() || k.email }))
+  // Med slettede: navnet står igjen på hendelser og som ansvarlig (0081).
+  // Velgeren får bare de aktive, pluss den som står der nå.
+  const alleKolleger = (await brukereISelskap(supabase, ordre.company_id, { medSlettede: true }))
+    .map((k) => ({ id: k.id, navn: k.full_name?.trim() || k.email, slettet: !!k.slettet }))
     .sort((a, b) => a.navn.localeCompare(b.navn, "nb"));
-  const forslag = kolleger.find((k) => k.id === ordre.created_by) ?? null;
+  const kolleger = alleKolleger
+    .filter((k) => !k.slettet || k.id === ordre.saksbehandler_id || k.id === ordre.hovedansvarlig_id)
+    .map(({ id, navn }) => ({ id, navn }));
+  const forslag = alleKolleger.find((k) => k.id === ordre.created_by && !k.slettet) ?? null;
   // Kundekortet: forslagene i kundeboksen.
   const { data: kontakt } = ordre.customer_id
     ? await supabase
@@ -295,7 +300,7 @@ export default async function OrdreSide({
                 <div key={h.id} className="lead-row">
                   <div className="lead-main">{hendelseTekst(h)}</div>
                   <span className="lead-time">
-                    {[kolleger.find((k) => k.id === h.created_by)?.navn, formatDate(h.created_at)]
+                    {[alleKolleger.find((k) => k.id === h.created_by)?.navn, formatDate(h.created_at)]
                       .filter(Boolean)
                       .join(" · ")}
                   </span>

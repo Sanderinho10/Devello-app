@@ -71,7 +71,8 @@ export default async function TimeregisterSide({
 
   const [rader, medlemmer, { data: timetypar }, aktivitetar] = await Promise.all([
     hentRader(),
-    brukereISelskap(supabase, session.companyId),
+    // Med slettede: navnet står igjen på gamle timer (0081).
+    brukereISelskap(supabase, session.companyId, { medSlettede: true }),
     // Samme regel som API-et: aktive rader av typen «time» i aktive lister.
     supabase
       .from("price_list_items")
@@ -93,7 +94,7 @@ export default async function TimeregisterSide({
       iDag={iDag}
       filter={{ fra, til, montor: erAdmin ? montor : "", vis }}
       medlemmer={medlemmer
-        .map((m) => ({ id: m.id, navn: m.full_name || m.email }))
+        .map((m) => ({ id: m.id, navn: m.full_name || m.email, slettet: m.slettet }))
         .sort((a, b) => a.navn.localeCompare(b.navn, "nb"))}
       timetypar={(timetypar ?? []).map((t) => ({
         id: t.id,

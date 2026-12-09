@@ -23,7 +23,8 @@ export default async function TimerSide({ params }: { params: Promise<{ id: stri
         .eq("order_id", ordre.id)
         .order("work_date", { ascending: false })
         .order("created_at", { ascending: false }),
-      brukereISelskap(supabase, session!.companyId).then((data) => ({
+      // Med slettede: navnet står igjen på gamle timer (0081).
+      brukereISelskap(supabase, session!.companyId, { medSlettede: true }).then((data) => ({
         data: data.sort((a, b) => (a.full_name ?? a.email).localeCompare(b.full_name ?? b.email, "nb")),
       })),
       // Timetypene: aktive rader av typen «time» i aktive lister. Samme
@@ -48,6 +49,7 @@ export default async function TimerSide({ params }: { params: Promise<{ id: stri
       medlemmer={(medlemmer ?? []).map((m) => ({
         id: m.id,
         navn: m.full_name || m.email,
+        slettet: m.slettet,
       }))}
       timetypar={(timetypar ?? []).map((t) => ({
         id: t.id,
