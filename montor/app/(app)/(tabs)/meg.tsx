@@ -1,7 +1,7 @@
 import Constants from "expo-constants";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { MineTimer } from "@/components/MineTimer";
 import { Avatar, Gruppe, Ikon, Knapp, Pille, Rad, Sheet, Skjermhode, type IkonNavn } from "@/components/ui";
 import { api, feilTekst } from "@/lib/api";
@@ -191,6 +191,13 @@ export default function Meg() {
           <Knapp tekst="Logg ut" variant="sekundaer" stor onPress={spoerLoggUt} />
           <Knapp tekst="Slett kontoen min" variant="lenke" onPress={() => setSletteArk(true)} />
           <Text style={skrift.liten}>Devello Montør {Constants.expoConfig?.version ?? ""}</Text>
+          <Text
+            style={[skrift.liten, { color: farge.aksent }]}
+            accessibilityRole="link"
+            onPress={() => Linking.openURL("https://app.devello.no/personvern").catch(() => {})}
+          >
+            Personvernerklæring
+          </Text>
         </View>
       </ScrollView>
 

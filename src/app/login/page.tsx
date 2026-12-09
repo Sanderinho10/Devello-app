@@ -224,6 +224,12 @@ function LoginForm() {
           Bli partner
         </Link>
       </p>
+
+      <p className="muted tiny" style={{ textAlign: "center", marginTop: 8 }}>
+        <Link href="/personvern" style={{ textDecoration: "underline" }}>
+          Personvern
+        </Link>
+      </p>
     </Shell>
   );
 }
