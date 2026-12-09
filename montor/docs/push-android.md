@@ -33,11 +33,12 @@ lastes opp der også.
 
 ## 3. Nytt bygg
 
-Push krever nytt APK (ingen EAS Update i appen):
+Push krever nytt bygg (native endring, kan ikke sendes som EAS Update).
+Se `docs/play-bygg.md` for profilene:
 
 ```sh
 cd montor
-npx eas-cli@latest build --platform android --profile preview
+npx eas-cli@latest build --platform android --profile pilot
 ```
 
 ## 4. Sjekk at det virker

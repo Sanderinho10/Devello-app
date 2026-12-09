@@ -6,6 +6,7 @@ import { MineTimer } from "@/components/MineTimer";
 import { Avatar, Gruppe, Ikon, Knapp, Pille, Rad, Sheet, Skjermhode, type IkonNavn } from "@/components/ui";
 import { mengde, tid, timer } from "@/lib/format";
 import { kvitter } from "@/lib/kvittering";
+import { oppdateringTekst } from "@/lib/oppdatering";
 import { avregistrerPush } from "@/lib/push";
 import { nokler, useMeg, useOrdrar } from "@/lib/sporringar";
 import { supabase } from "@/lib/supabase";
@@ -158,7 +159,7 @@ export default function Meg() {
 
         <View style={s.bunn}>
           <Knapp tekst="Logg ut" variant="sekundaer" stor onPress={spoerLoggUt} />
-          <Text style={skrift.liten}>Devello Montør {Constants.expoConfig?.version ?? ""}</Text>
+          <Text style={skrift.liten}>{["Devello Montør", Constants.expoConfig?.version, oppdateringTekst()].filter(Boolean).join(" · ")}</Text>
         </View>
       </ScrollView>
 
