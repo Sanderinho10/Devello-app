@@ -6275,3 +6275,11 @@ body.kal-drar * {
   font-weight: 600;
   margin-right: 6px;
 }
+
+/* Personvernerklæringen (/personvern, /privacy): luft mellom avsnitt, synlige lenker */
+.personvern-del p {
+  margin: 0 0 10px;
+}
+.personvern-del a {
+  text-decoration: underline;
+}
