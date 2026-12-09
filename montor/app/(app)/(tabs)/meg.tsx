@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { MineTimer } from "@/components/MineTimer";
 import { Avatar, Gruppe, Ikon, Knapp, Pille, Rad, Sheet, Skjermhode, type IkonNavn } from "@/components/ui";
+import { api, feilTekst } from "@/lib/api";
 import { mengde, tid, timer } from "@/lib/format";
 import { kvitter } from "@/lib/kvittering";
 import { avregistrerPush } from "@/lib/push";
@@ -90,6 +91,36 @@ export default function Meg() {
     }
   };
 
+  // Slett kontoen min (Google Play og App Store krever det). Pop-up, ikke
+  // Alert.alert, som ikke virker i nettleserdemoen.
+  const [sletteArk, setSletteArk] = useState(false);
+  const [sletter, setSletter] = useState(false);
+  const [sletteFeil, setSletteFeil] = useState<string | null>(null);
+  const lukkSletteArk = () => {
+    if (sletter) return;
+    setSletteArk(false);
+    setSletteFeil(null);
+  };
+  const slettKonto = async () => {
+    setSletter(true);
+    setSletteFeil(null);
+    try {
+      await api("/api/konto", { method: "DELETE", body: { bekreft: "slett" } });
+    } catch (err) {
+      setSletteFeil(feilTekst(err));
+      setSletter(false);
+      return;
+    }
+    // Usendte føringer kan aldri sendes nå. Fjern dem fra telefonen.
+    for (const r of utboks) await slett(r.id).catch(() => {});
+    setSletter(false);
+    setSletteArk(false);
+    kvitter("Kontoen er slettet");
+    // Økta finnes ikke lenger på serveren. Bare rydd lokalt.
+    await supabase.auth.signOut({ scope: "local" });
+  };
+  const usendteNaa = n.venter + n.sender + n.feil;
+
   const navn = meg?.user.full_name || meg?.user.email || "";
 
   return (
@@ -158,9 +189,32 @@ export default function Meg() {
 
         <View style={s.bunn}>
           <Knapp tekst="Logg ut" variant="sekundaer" stor onPress={spoerLoggUt} />
+          <Knapp tekst="Slett kontoen min" variant="lenke" onPress={() => setSletteArk(true)} />
           <Text style={skrift.liten}>Devello Montør {Constants.expoConfig?.version ?? ""}</Text>
         </View>
       </ScrollView>
+
+      <Sheet synlig={sletteArk} onLukk={lukkSletteArk} tittel="Slett kontoen din?" under={meg?.user.email ?? ""}>
+        <Text style={skrift.kropp}>
+          Innloggingen, e-postadressen og telefonnummeret ditt slettes med en gang, sammen med varsler, kommende kalenderoppdrag og signaturen
+          din. Du kan ikke angre.
+        </Text>
+        <Text style={skrift.under}>
+          Timer, materiell, notater, bilder og dokumenter du har ført på ordrer, blir stående med navnet ditt. Det er timelister og
+          fakturagrunnlag for {meg?.company.name ?? "arbeidsgiveren din"}, som bestemmer hvor lenge de lagres, vanligvis fem år etter utgangen av
+          regnskapsåret. Mer om hva som slettes: app.devello.no/slett-konto
+        </Text>
+        {usendteNaa > 0 ? (
+          <Text style={[skrift.kropp, s.feil]}>
+            Du har {usendteNaa} usendte {usendteNaa === 1 ? "føring" : "føringer"} i utboksen. De blir slettet fra telefonen og kommer aldri fram.
+          </Text>
+        ) : null}
+        {sletteFeil ? <Text style={[skrift.kropp, s.feil]}>{sletteFeil}</Text> : null}
+        <View style={s.arkKnapper}>
+          <Knapp tekst="Slett kontoen" variant="fare" stor laster={sletter} deaktivert={sletter} onPress={slettKonto} />
+          <Knapp tekst="Avbryt" variant="sekundaer" stor deaktivert={sletter} onPress={lukkSletteArk} />
+        </View>
+      </Sheet>
 
       <Sheet synlig={!!valgt} onLukk={() => setValgt(null)} tittel={valgt ? `${TYPE[valgt.type].tekst} · ${ordreNr(valgt.ordre_id)}` : ""} under={valgt ? tid(valgt.laga_kl) : ""}>
         {valgt ? (

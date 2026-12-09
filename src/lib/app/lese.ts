@@ -144,7 +144,8 @@ export async function hentOrdreForApp(admin: SupabaseClient, companyId: string, 
     admin.from("material_entries").select("*").eq("order_id", orderId).eq("company_id", companyId).order("registered_at", { ascending: false }).limit(200),
     admin.from("order_notes").select("*").eq("order_id", orderId).eq("company_id", companyId).order("created_at", { ascending: false }).limit(200),
     admin.from("order_documents").select("id, title, file_name, created_at, note_id, kind, mime_type").eq("order_id", orderId).eq("company_id", companyId).order("created_at", { ascending: false }),
-    brukereISelskap(admin, companyId).then((data) => ({ data })),
+    // Med slettede: navnet står igjen på gamle føringer (0081).
+    brukereISelskap(admin, companyId, { medSlettede: true }).then((data) => ({ data })),
   ]);
 
   const namn = new Map((brukarar ?? []).map((u) => [u.id as string, (u.full_name as string | null) || (u.email as string) || ""]));

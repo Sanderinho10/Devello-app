@@ -62,7 +62,8 @@ export function Timeregister({
   /** Dagens dato i norsk tid, fra tjeneren — så tjener og nettleser viser det samme. */
   iDag: string;
   filter: { fra: string; til: string; montor: string; vis: "alle" | "ordre" | "intern" };
-  medlemmer: { id: string; navn: string }[];
+  /** slettet: kontoen er slettet. Kan filtreres på, men ikke føres timer for. */
+  medlemmer: { id: string; navn: string; slettet?: boolean }[];
   timetypar: Timetype[];
   aktivitetar: Aktivitet[];
   meg: { id: string; erAdmin: boolean };
@@ -279,7 +280,7 @@ export function Timeregister({
             <span className="label">Montør</span>
             {meg.erAdmin ? (
               <select className="input" value={userId} onChange={(e) => setUserId(e.target.value)}>
-                {medlemmer.map((m) => (
+                {medlemmer.filter((m) => !m.slettet || m.id === userId).map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.navn}
                   </option>

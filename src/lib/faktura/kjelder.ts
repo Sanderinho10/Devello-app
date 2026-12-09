@@ -29,7 +29,8 @@ export async function hentKjelder(
         .eq("order_id", ordre.id)
         .eq("company_id", ordre.company_id)
         .order("registered_at", { ascending: true }),
-      brukereISelskap(admin, ordre.company_id).then((data) => ({ data })),
+      // Med slettede: timene til en som har slettet kontoen, faktureres fortsatt.
+      brukereISelskap(admin, ordre.company_id, { medSlettede: true }).then((data) => ({ data })),
       admin
         .from("supplier_invoice_lines")
         .select("id, supplier_invoices!inner(invoice_no, voucher_no)")

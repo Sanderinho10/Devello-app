@@ -30,7 +30,8 @@ export default async function NotatSide({ params }: { params: Promise<{ id: stri
       .eq("kind", "fil")
       .not("note_id", "is", null)
       .order("created_at", { ascending: true }),
-    brukereISelskap(supabase, session!.companyId).then((data) => ({ data })),
+    // Med slettede: navnet står igjen på gamle notater (0081).
+    brukereISelskap(supabase, session!.companyId, { medSlettede: true }).then((data) => ({ data })),
     supabase.from("users").select("role").eq("id", session!.userId).maybeSingle(),
   ]);
 

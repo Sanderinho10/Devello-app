@@ -7,7 +7,7 @@ export interface AdminTilbakemelding {
   id: string;
   epost: string;
   selskap: string;
-  type: "feil" | "onske" | "annet";
+  type: "feil" | "onske" | "annet" | "sletting";
   melding: string;
   side: string | null;
   epost_sendt: boolean;
@@ -19,6 +19,7 @@ const TYPE: Record<AdminTilbakemelding["type"], { tekst: string; klasse: string 
   feil: { tekst: "Feil", klasse: "sperret" },
   onske: { tekst: "Ønske", klasse: "ny" },
   annet: { tekst: "Annet", klasse: "" },
+  sletting: { tekst: "Sletting", klasse: "sperret" },
 };
 
 type Filter = "ubehandlet" | "alle";

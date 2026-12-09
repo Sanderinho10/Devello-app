@@ -31,9 +31,10 @@ export async function brandMedAvsender(
 
   let { data: bruker } = await admin
     .from("users")
-    .select("full_name, email, phone")
+    // «*»: tar med phone (0072) og deleted_at (0081) når de finnes.
+    .select("*")
     .eq("id", userId)
-    .maybeSingle<{ full_name: string | null; email: string | null; phone?: string | null }>();
+    .maybeSingle<{ full_name: string | null; email: string | null; phone?: string | null; deleted_at?: string | null }>();
   if (!bruker) {
     // Før 0072 finnes ikke phone, og spørringen over feiler.
     ({ data: bruker } = await admin
@@ -47,6 +48,8 @@ export async function brandMedAvsender(
   // Uten navn på brukeren vet vi ikke hvem vi skulle skrevet. Da står
   // firmaprofilen som før.
   if (!bruker || !navn) return brand;
+  // Slettet konto (0081): personen har sluttet. Firmaprofilen står som avsender.
+  if ("deleted_at" in bruker && bruker.deleted_at) return brand;
 
   return {
     ...brand,
