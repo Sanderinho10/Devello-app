@@ -162,7 +162,7 @@ export default function Meg() {
           <Text
             style={[skrift.liten, { color: farge.aksent }]}
             accessibilityRole="link"
-            onPress={() => Linking.openURL("https://app.devello.no/personvern")}
+            onPress={() => Linking.openURL("https://app.devello.no/personvern").catch(() => {})}
           >
             Personvernerklæring
           </Text>

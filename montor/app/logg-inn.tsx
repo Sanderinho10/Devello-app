@@ -90,7 +90,7 @@ export default function LoggInn() {
           <Text
             style={[skrift.under, { color: farge.aksent, marginTop: 12 }]}
             accessibilityRole="link"
-            onPress={() => Linking.openURL("https://app.devello.no/personvern")}
+            onPress={() => Linking.openURL("https://app.devello.no/personvern").catch(() => {})}
           >
             Personvernerklæring
           </Text>
