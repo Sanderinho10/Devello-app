@@ -11,6 +11,8 @@
       "android": { "buildType": "apk" }
     },
     "preview": {
+      "channel": "preview",
+      "environment": "preview",
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_API_URL": "https://app.devello.no"
@@ -19,13 +21,23 @@
       "android": { "buildType": "apk" }
     },
     "production": {
+      "channel": "production",
+      "environment": "production",
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_API_URL": "https://app.devello.no"
-      }
+      },
+      "android": { "buildType": "app-bundle" }
+    },
+    "pilot": {
+      "extends": "production",
+      "distribution": "internal",
+      "android": { "buildType": "apk" }
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "android": { "track": "internal", "releaseStatus": "draft" }
+    }
   }
 }

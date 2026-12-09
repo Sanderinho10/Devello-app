@@ -10,6 +10,8 @@ import { useEffect } from "react";
 import { AppState, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { DEMO_RAMME } from "@/lib/demo";
+import { medKrasjrapport, settKrasjBruker } from "@/lib/krasj";
+import { startOppdateringssjekk } from "@/lib/oppdatering";
 import { SesjonProvider, useSesjon } from "@/lib/sesjon";
 import { farge } from "@/lib/tema";
 import { settBruker } from "@/lib/utboks/db";
@@ -52,10 +54,12 @@ const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: "dev
 /** Hvem som sist var inne i denne app-økta. undefined = ingen ennå (kald start beholder lagret data). */
 let sisteBruker: string | null | undefined;
 
+startOppdateringssjekk();
+
 SplashScreen.preventAutoHideAsync().catch(() => {});
 setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 2000);
 
-export default function RotLayout() {
+function RotLayout() {
   // Demo på PC: lib/demo har lagt appen i en telefonramme (iframe). Det ytre
   // vinduet skal ikke kjøre appen selv.
   if (DEMO_RAMME) return null;
@@ -85,6 +89,7 @@ function Navigasjon() {
     if (!klar) return; // lagret sesjon er ikke lest ennå — vi vet ikke hvem som er inne
     let stopp: (() => void) | undefined;
     let avbrutt = false;
+    settKrasjBruker(brukerId);
     if (sisteBruker !== brukerId) {
       if (sisteBruker !== undefined) queryClient.clear();
       sisteBruker = brukerId;
@@ -111,3 +116,5 @@ function Navigasjon() {
     </Stack>
   );
 }
+
+export default medKrasjrapport(RotLayout);

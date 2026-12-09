@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "133447422675",
+    "project_id": "devello-as",
+    "storage_bucket": "devello-as.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:133447422675:android:87f03193770ec9f612fa26",
+        "android_client_info": {
+          "package_name": "no.devello.montor"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAy_QMqJ7VO5GmrhjgXG5hX55-YDum3PHA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

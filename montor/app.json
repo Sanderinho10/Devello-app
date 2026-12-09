@@ -1,8 +1,16 @@
 {
   "expo": {
-    "name": "Devello Montør",
+    "name": "Devello",
     "slug": "devello-montor",
-    "version": "0.1.0",
+    "version": "0.2.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/6964d6ce-fb5a-41ef-9adf-90092a7a6139",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "scheme": "devello-montor",
     "orientation": "portrait",
     "icon": "./assets/ikon.png",

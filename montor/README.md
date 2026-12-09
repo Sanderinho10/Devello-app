@@ -60,6 +60,12 @@ npx eas-cli@latest env:create --scope project --environment preview --environmen
 
 Mangler de, sier innloggingsskjermen fra.
 
+## Play-bygg, oppdateringer og krasjrapportering
+
+Se [docs/play-bygg.md](docs/play-bygg.md): signeringsnøkkel før første
+opplasting til Play, byggprofiler (`preview`, `pilot`, `production`),
+`npm run oppdater:preview` / `oppdater:prod` og Sentry.
+
 ## Preview-build (installerbar, uten butikk)
 
 ```sh

@@ -7,6 +7,7 @@ import { Avatar, Gruppe, Ikon, Knapp, Pille, Rad, Sheet, Skjermhode, type IkonNa
 import { api, feilTekst } from "@/lib/api";
 import { mengde, tid, timer } from "@/lib/format";
 import { kvitter } from "@/lib/kvittering";
+import { oppdateringTekst } from "@/lib/oppdatering";
 import { avregistrerPush } from "@/lib/push";
 import { nokler, useMeg, useOrdrar } from "@/lib/sporringar";
 import { supabase } from "@/lib/supabase";
@@ -190,7 +191,7 @@ export default function Meg() {
         <View style={s.bunn}>
           <Knapp tekst="Logg ut" variant="sekundaer" stor onPress={spoerLoggUt} />
           <Knapp tekst="Slett kontoen min" variant="lenke" onPress={() => setSletteArk(true)} />
-          <Text style={skrift.liten}>Devello Montør {Constants.expoConfig?.version ?? ""}</Text>
+          <Text style={skrift.liten}>{["Devello Montør", Constants.expoConfig?.version, oppdateringTekst()].filter(Boolean).join(" · ")}</Text>
           <Text
             style={[skrift.liten, { color: farge.aksent }]}
             accessibilityRole="link"
