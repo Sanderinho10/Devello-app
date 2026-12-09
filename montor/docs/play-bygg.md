@@ -15,7 +15,7 @@ Som standard lager Google en ny nøkkel. Det skal vi **ikke** gjøre. Vi gir
 Google den samme nøkkelen som Rogers APK har.
 
 1. **Backup av keystore** (gjøres nå, uansett):
-   `npx eas-cli@latest credentials -p android` → profil `production` →
+   `npx eas-cli@28 credentials -p android` → profil `production` →
    Keystore → «Download existing keystore». Du får en `.jks`-fil og tre
    verdier (keystore-passord, alias, nøkkelpassord). Legg alt i
    passordbehandleren. Aldri i git (`.gitignore` stopper `*.jks`).
@@ -57,8 +57,8 @@ keystore» → bruk eksisterende fil.
 
 ```sh
 cd montor
-npx eas-cli@latest build -p android --profile production   # AAB til Play
-npx eas-cli@latest build -p android --profile pilot        # APK til Roger
+npx eas-cli@28 build -p android --profile production   # AAB til Play
+npx eas-cli@28 build -p android --profile pilot        # APK til Roger
 ```
 
 `versionCode` telles opp av EAS (`appVersionSource: remote`), så Play-versjonen
@@ -66,7 +66,7 @@ får høyere nummer enn Rogers APK. Telleren er felles for `pilot` og
 `production`: ikke lag nye pilot-bygg etter at Roger er flyttet til Play,
 ellers har han høyere nummer enn Play-versjonen og får ikke oppdateringer.
 Første AAB lastes opp for hånd i Play
-Console. Senere kan `npx eas-cli@latest submit -p android` legge den i
+Console. Senere kan `npx eas-cli@28 submit -p android` legge den i
 intern testing som utkast (krever en Google-tjenestekonto lastet opp til EAS).
 
 Før produksjonsbygget: push på Android må være satt opp
@@ -136,5 +136,5 @@ safety i Play.
 4. I Sentry-prosjektet: slå på «Prevent Storing of IP Addresses» og data
    scrubbing, og sett en rate limit på DSN-en (den ligger åpent i appen).
 5. Kildekart for en EAS Update:
-   `npx eas-cli@latest env:exec production 'npx @sentry/expo-upload-sourcemaps dist'`
+   `npx eas-cli@28 env:exec production 'npx @sentry/expo-upload-sourcemaps dist'`
 

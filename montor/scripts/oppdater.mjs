@@ -35,6 +35,13 @@ if (kanal === "production" && branch !== PROD_BRANCH) {
   console.error(`Stopp: production sendes bare fra ${PROD_BRANCH} (du står på ${branch}).`);
   process.exit(1);
 }
+if (kanal === "production") {
+  git("fetch", "origin", PROD_BRANCH);
+  if (git("rev-parse", "HEAD") !== git("rev-parse", "FETCH_HEAD")) {
+    console.error(`Stopp: lokal ${PROD_BRANCH} er ikke lik origin. Pull eller push først.`);
+    process.exit(1);
+  }
+}
 const sha = git("rev-parse", "--short", "HEAD");
 
 const npx = process.platform === "win32" ? "npx.cmd" : "npx";
@@ -44,6 +51,11 @@ const r = spawnSync(
   {
     stdio: "inherit",
     env: { ...process.env, EXPO_NO_DOTENV: "1", EXPO_PUBLIC_API_URL: "https://app.devello.no" },
+    shell: process.platform === "win32", // npx.cmd krever shell på Windows; argumentene har ingen mellomrom
   },
 );
+if (r.error) {
+  console.error(r.error.message);
+  process.exit(1);
+}
 process.exit(r.status ?? 1);

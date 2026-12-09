@@ -38,7 +38,7 @@ Se `docs/play-bygg.md` for profilene:
 
 ```sh
 cd montor
-npx eas-cli@latest build --platform android --profile pilot
+npx eas-cli@28 build --platform android --profile pilot
 ```
 
 ## 4. Sjekk at det virker
