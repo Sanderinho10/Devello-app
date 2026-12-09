@@ -69,27 +69,42 @@ export interface Kollega {
   full_name: string | null;
   email: string;
   role: UserRole;
+  /** Kontoen er slettet (0081). Bare med når medSlettede er satt. */
+  slettet?: boolean;
 }
 
 /**
  * Alle med medlemskap i selskapet — også de som akkurat nå står i et annet.
- * Brukes der timer, notater og fakturaer skal vise hvem som førte dem.
+ *
+ * Slettede kontoer (users.deleted_at, 0081) er utelatt, så de ikke kan
+ * velges, inviteres eller føres timer på. Der timer, notater og fakturaer
+ * skal vise hvem som førte dem, send `{ medSlettede: true }`: navnet står
+ * igjen på gamle føringer.
  */
-export async function brukereISelskap(client: SupabaseClient, companyId: string): Promise<Kollega[]> {
+export async function brukereISelskap(
+  client: SupabaseClient,
+  companyId: string,
+  opts: { medSlettede?: boolean } = {},
+): Promise<Kollega[]> {
   const { data, error } = await client
     .from("company_memberships")
-    .select("role, users!inner(id, full_name, email)")
+    .select("role, users!inner(id, full_name, email, deleted_at)")
     .eq("company_id", companyId);
   if (error) {
     // Før migrasjon 0056: brukerne som står i selskapet.
     const { data: gamle } = await client.from("users").select("id, full_name, email, role").eq("company_id", companyId);
     return (gamle ?? []) as Kollega[];
   }
-  return (data ?? []).map((r) => {
-    const u = r.users as unknown as { id: string; full_name: string | null; email: string } | { id: string; full_name: string | null; email: string }[];
-    const bruker = Array.isArray(u) ? u[0] : u;
-    return { id: bruker.id, full_name: bruker.full_name, email: bruker.email, role: r.role as UserRole };
-  });
+  type Rad = { id: string; full_name: string | null; email: string; deleted_at: string | null };
+  return (data ?? [])
+    .map((r) => {
+      const u = r.users as unknown as Rad | Rad[];
+      const bruker = Array.isArray(u) ? u[0] : u;
+      const kollega: Kollega = { id: bruker.id, full_name: bruker.full_name, email: bruker.email, role: r.role as UserRole };
+      if (bruker.deleted_at) kollega.slettet = true;
+      return kollega;
+    })
+    .filter((k) => opts.medSlettede || !k.slettet);
 }
 
 /**

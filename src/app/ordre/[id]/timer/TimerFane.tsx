@@ -38,7 +38,8 @@ export function TimerFane({
   /** Fakturert eller avbrutt: lista står, skjemaet er borte. */
   laast: boolean;
   entries: TimeEntry[];
-  medlemmer: { id: string; navn: string }[];
+  /** slettet: kontoen er slettet. Navnet vises på gamle timer, men kan ikke velges. */
+  medlemmer: { id: string; navn: string; slettet?: boolean }[];
   timetypar: Timetype[];
   meg: { id: string; erAdmin: boolean };
 }) {
@@ -183,7 +184,7 @@ export function TimerFane({
               <span className="label">Montør</span>
               {meg.erAdmin ? (
                 <select className="input" value={userId} onChange={(e) => setUserId(e.target.value)}>
-                  {medlemmer.map((m) => (
+                  {medlemmer.filter((m) => !m.slettet || m.id === userId).map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.navn}
                     </option>

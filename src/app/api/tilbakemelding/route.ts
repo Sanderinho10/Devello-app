@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { errorResponse, sessionOr401 } from "@/lib/api";
+import { develloMottakere as mottakere, escapeHtml as escape } from "@/lib/epost/devello-mottakere";
 import { epostRamme, EpostIkkeSattOpp, sendEpost } from "@/lib/epost/send";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
@@ -21,24 +22,6 @@ const TYPER: Record<string, string> = {
 };
 
 const MAKS_LENGDE = 5000;
-
-function mottakere(): string[] {
-  const fra = (v: string | undefined) =>
-    (v ?? "")
-      .split(",")
-      .map((e) => e.trim())
-      .filter(Boolean);
-  const egne = fra(process.env.TILBAKEMELDING_EPOST);
-  return egne.length > 0 ? egne : fra(process.env.DEVELLO_ADMIN_EPOST).slice(0, 1);
-}
-
-function escape(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 export async function POST(request: NextRequest) {
   const session = await sessionOr401({ utenAbonnement: true });

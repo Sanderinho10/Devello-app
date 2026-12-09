@@ -40,9 +40,17 @@ export interface Kollega {
   role: string;
 }
 
-/** Alle i selskapet, sorterte på namn. Namnet er fullt namn, elles e-posten. */
-export async function hentKolleger(admin: SupabaseClient, companyId: string): Promise<Kollega[]> {
-  return (await brukereISelskap(admin, companyId))
+/**
+ * Alle i selskapet, sorterte på namn. Namnet er fullt namn, elles e-posten.
+ * medSlettede: òg dei som har sletta kontoen (0081), for namn på avtalar
+ * dei alt står på.
+ */
+export async function hentKolleger(
+  admin: SupabaseClient,
+  companyId: string,
+  opts: { medSlettede?: boolean } = {},
+): Promise<Kollega[]> {
+  return (await brukereISelskap(admin, companyId, opts))
     .map((k) => ({ id: k.id, navn: k.full_name?.trim() || k.email, role: k.role }))
     .sort((a, b) => a.navn.localeCompare(b.navn, "nb"));
 }
@@ -83,7 +91,7 @@ export async function hentHendingar(
   if (opts.id) q = q.eq("id", opts.id);
   if (eventIds) q = q.in("id", eventIds);
 
-  const [{ data, error }, kolleger] = await Promise.all([q, hentKolleger(admin, companyId)]);
+  const [{ data, error }, kolleger] = await Promise.all([q, hentKolleger(admin, companyId, { medSlettede: true })]);
   if (error) throw new Error(error.message);
   const namn = new Map(kolleger.map((k) => [k.id, k.navn]));
 
@@ -182,7 +190,10 @@ export async function sjekkTilhoyrsle(
   companyId: string,
   input: HendingInput,
 ): Promise<{ feil: string } | { order: { id: string; order_no: number; title: string } | null; namn: Map<string, string> }> {
-  const kolleger = await hentKolleger(admin, companyId);
+  // Med slettede: ein pågåande avtale der ein deltakar har sletta kontoen,
+  // skal framleis kunne flyttast. Dialogen viser berre aktive, så ein sletta
+  // deltakar fell bort når avtalen blir lagra.
+  const kolleger = await hentKolleger(admin, companyId, { medSlettede: true });
   const namn = new Map(kolleger.map((k) => [k.id, k.navn]));
   if (input.deltakarar.some((id) => !namn.has(id))) return { feil: "En av deltakerne er ikke med i selskapet." };
 
