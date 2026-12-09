@@ -54,7 +54,7 @@ const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: "dev
 /** Hvem som sist var inne i denne app-økta. undefined = ingen ennå (kald start beholder lagret data). */
 let sisteBruker: string | null | undefined;
 
-if (Platform.OS !== "web") startOppdateringssjekk();
+startOppdateringssjekk();
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 2000);

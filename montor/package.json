@@ -1,6 +1,6 @@
 {
   "name": "devello-montor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",
@@ -56,8 +56,8 @@
     "lint": "expo lint",
     "web": "expo start --web",
     "liksom": "node dev/liksom-server.mjs",
-    "oppdater:preview": "EXPO_PUBLIC_API_URL=https://app.devello.no npx eas-cli@latest update --channel preview --environment preview",
-    "oppdater:prod": "EXPO_PUBLIC_API_URL=https://app.devello.no npx eas-cli@latest update --channel production --environment production"
+    "oppdater:preview": "node scripts/oppdater.mjs preview",
+    "oppdater:prod": "node scripts/oppdater.mjs production"
   },
   "private": true,
   "jest": {
