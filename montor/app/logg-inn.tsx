@@ -1,5 +1,5 @@
 import { useRef, useState, type ComponentRef } from "react";
-import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Image, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Banner, Felt, Knapp } from "@/components/ui";
 import { DEMO, DEMO_EPOST, DEMO_PASSORD } from "@/lib/demo";
@@ -87,6 +87,13 @@ export default function LoggInn() {
         <View style={s.glemt}>
           <Text style={skrift.overskrift}>Glemt passord?</Text>
           <Text style={skrift.under}>Passord settes i nettappen (app.devello.no).</Text>
+          <Text
+            style={[skrift.under, { color: farge.aksent, marginTop: 12 }]}
+            accessibilityRole="link"
+            onPress={() => Linking.openURL("https://app.devello.no/personvern").catch(() => {})}
+          >
+            Personvernerklæring
+          </Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
