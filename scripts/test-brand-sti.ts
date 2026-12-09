@@ -10,7 +10,7 @@
  *   npm run test:brand-sti
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { lagreMerkevarebilde } from "@/lib/brand/lagre-bilde";
+import { lagreMerkevarebilde, lagringssti } from "@/lib/brand/lagre-bilde";
 
 let feil = 0;
 function sjekk(namn: string, ok: boolean, detalj: string) {
@@ -45,12 +45,18 @@ function falskKlient() {
   return { klient: klient as unknown as SupabaseClient, kall };
 }
 
-async function sti(filnavn: string, mimeType: string, type: "logo" | "signatur" = "logo"): Promise<string> {
+async function sti(
+  filnavn: string,
+  mimeType: string,
+  type: "logo" | "signatur" = "logo",
+  companyId: string = CID,
+): Promise<string> {
   const { klient, kall } = falskKlient();
   try {
-    await lagreMerkevarebilde(klient, { companyId: CID, type, bytes: Buffer.from("x"), filnavn, mimeType });
+    await lagreMerkevarebilde(klient, { companyId, type, bytes: Buffer.from("x"), filnavn, mimeType });
   } catch (e) {
-    return `KASTA: ${(e as Error).message}`;
+    // Kastar funksjonen, skal ingenting ha blitt lastet opp.
+    return kall.upload.length ? `KASTA ETTER UPLOAD: ${kall.upload[0]}` : `KASTA: ${(e as Error).message}`;
   }
   return kall.upload[0] ?? "(ingen upload)";
 }
@@ -91,7 +97,32 @@ sjekk("signatur får eiga mappe-prefiks og type", STI.test(sig) && sig.startsWit
 
 // Ukjend type skal framleis bli avvist som før.
 const pdf = await sti("faktura.pdf", "application/pdf");
-sjekk("PDF blir avvist", pdf.startsWith("KASTA"), pdf);
+sjekk("PDF blir avvist", pdf.startsWith("KASTA: "), pdf);
+
+// Sti-sjekken sjølv: ein companyId som ikkje er ein UUID, skal stoppe før upload.
+for (const [namn, cid] of [
+  ["companyId med ../", "../x"],
+  ["companyId med %2e%2e", "%2e%2e"],
+  ["companyId tom", ""],
+  ["companyId med store bokstavar", "D0000000-0000-0000-0000-000000000001"],
+] as const) {
+  const s = await sti("logo.png", "image/png", "logo", cid);
+  sjekk(`stoppar før upload: ${namn}`, s.startsWith("KASTA: "), s);
+}
+
+// lagringssti direkte, med fast tidspunkt.
+sjekk(
+  "lagringssti: fast form",
+  lagringssti(CID, "signatur", "image/jpeg", 1700000000000) === `${CID}/signatur-1700000000000.jpg`,
+  lagringssti(CID, "signatur", "image/jpeg", 1700000000000),
+);
+let ukjend = "";
+try {
+  lagringssti(CID, "logo", "text/html", 1700000000000);
+} catch (e) {
+  ukjend = `KASTA: ${(e as Error).message}`;
+}
+sjekk("lagringssti: ukjend content-type blir avvist", ukjend.startsWith("KASTA: "), ukjend || "(ikkje kasta)");
 
 console.log(feil === 0 ? "\nAlle testar passerte." : `\n${feil} feil.`);
 process.exit(feil ? 1 : 0);

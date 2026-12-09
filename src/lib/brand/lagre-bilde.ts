@@ -53,7 +53,7 @@ const ENDELSE_FOR: Record<string, string> = {
 
 /** Den eneste formen en lagringssti for merkevarebilder kan ha. */
 const LAGRINGSSTI =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/(logo|signatur)-\d+\.(png|jpg|webp|gif|svg)$/i;
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/(logo|signatur)-\d+\.(png|jpg|webp|gif|svg)$/;
 
 /** Bygger stien og nekter alt som ikke har den forventede formen. */
 export function lagringssti(
