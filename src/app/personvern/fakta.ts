@@ -37,12 +37,13 @@ export const UNDERLEVERANDORER: Underleverandor[] = [
   {
     navn: "Supabase",
     rolle: { nb: "Database, filer og innlogging", en: "Database, file storage and sign-in" },
-    sted: { nb: "Servere i Sverige (EU)", en: "Servers in Sweden (EU)" },
+    sted: { nb: "Selskap i USA, servere i Sverige (EU)", en: "US company, servers in Sweden (EU)" },
   },
   {
     navn: "Railway",
     rolle: { nb: "Driver serveren app.devello.no kjører på", en: "Hosts the server app.devello.no runs on" },
-    sted: { nb: "Selskap i USA, servere i EU", en: "US company, servers in the EU" },
+    // Region ikke bekreftet ennå. Skriv inn når den er sjekket i Railway.
+    sted: { nb: "USA", en: "USA" },
   },
   {
     navn: "Anthropic (Claude)",
@@ -58,13 +59,14 @@ export const UNDERLEVERANDORER: Underleverandor[] = [
       nb: "Sender e-post fra Devello (innloggingslenker, invitasjoner, varsler)",
       en: "Sends email from Devello (sign-in links, invitations, notifications)",
     },
-    sted: { nb: "Selskap i USA, servere i Irland (EU)", en: "US company, servers in Ireland (EU)" },
+    // Region ikke bekreftet ennå. Skriv inn når den er sjekket i Resend.
+    sted: { nb: "USA", en: "USA" },
   },
   {
     navn: "Expo",
     rolle: {
-      nb: "Leverer push-varsler til Devello Montør, videre via Google og Apple",
-      en: "Delivers push notifications to Devello Montør, onward through Google and Apple",
+      nb: "Leverer push-varsler til Devello Montør via Google og Apple. Varselet kan vise oppdragets navn, tid og adresse.",
+      en: "Delivers push notifications to Devello Montør through Google and Apple. A notification can show the job name, time and address.",
     },
     sted: { nb: "USA", en: "USA" },
   },

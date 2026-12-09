@@ -69,14 +69,17 @@ export default function PrivacyPage() {
             <strong>About the businesses&apos; customers</strong>
           </p>
           <p>
-            When you ask a business that uses Devello for a quote, we process what you sent the business: name, email
-            address, phone number, address, the request itself and any attachments. Also quotes, orders, documentation
+            If you email a business that uses Devello, for example to ask for a quote, your email may end up in
+            Devello: name, email address, phone number, address, what you write and any attachments. Also quotes, orders, documentation
             and invoice data for the job. If you have questions about this, contact the business.
           </p>
           <p style={{ marginBottom: 6 }}>
             <strong>About contact persons at our customers</strong>
           </p>
           <p>Name, email, phone, billing details and what you write to us.</p>
+          <p>
+            The data comes from you, from the business you work for, or from emails and documents sent to the business.
+          </p>
           <p className="muted">
             We do not collect location, contacts, microphone or any other information from your phone beyond what is
             listed here.
@@ -93,9 +96,8 @@ export default function PrivacyPage() {
               calendar changes and other things related to your work.
             </li>
             <li>
-              <strong>On your phone:</strong> your sign-in is stored encrypted. Orders and entries not yet sent are
-              stored locally so the app works offline. Signing out removes the sign-in and the push token. Deleting the
-              app removes everything stored on the phone.
+              <strong>On your phone:</strong> your sign-in is stored encrypted. Your orders, calendar and entries not yet
+              sent are stored locally so the app works offline. Deleting the app removes everything stored on the phone.
             </li>
             <li>No ads, no analytics tools, no cross-app tracking.</li>
           </ul>
@@ -111,27 +113,31 @@ export default function PrivacyPage() {
             When Devello processes data on behalf of a business, the business has the legal basis (for employees
             usually the employment contract and statutory time records, for end customers the contract for the job).
             For data Devello is responsible for, the basis is our contract with the customer and our legitimate
-            interest in running a secure service.
+            interest in running a secure service. We keep our invoices because the Bookkeeping Act requires it.
           </p>
         </Del>
 
         <Del tittel="Email from Microsoft 365">
           <p>
-            A business can connect Devello to its Microsoft 365 email. Devello then reads email in the inbox to find
-            customer requests, and puts reply drafts in the drafts folder. Devello never sends email from the mailbox. A
-            person reviews and presses send. The business can disconnect at any time.
+            A business can connect Devello to its Microsoft 365 email. Devello then fetches the emails in the inbox from
+            a date the business chooses: sender, subject, text and attachments. They are stored in the business&apos;s
+            account so it can handle customer requests. The business can delete emails that are not requests. Devello
+            puts reply drafts in the drafts folder but never sends email from the mailbox. A person reviews and presses
+            send. The business can disconnect at any time.
           </p>
         </Del>
 
         <Del tittel="Artificial intelligence">
           <p>
             Devello uses Claude from Anthropic to draft quotes, order descriptions and invoice suggestions. To do this
-            we send the relevant request, attachments and entries to Anthropic. Prices are always calculated by our own
+            we send the relevant request, attachments, entries and past quotes the business uploads to Anthropic. Prices are always calculated by our own
             code from the business&apos;s price list, not by the AI.
           </p>
           <p>
-            Anthropic does not use the data to train its models. When Devello learns from past quotes to get better for
-            each business, we remove names, addresses, email addresses and phone numbers first.
+            Under our agreement with Anthropic, the data is not used to train their models. When Devello learns from
+            past quotes to get better for each business, we automatically remove known names and contact details, and
+            the email addresses, phone numbers and addresses we find in the text, from what we store for this. Devello
+            makes no decisions about you that are purely automated.
           </p>
         </Del>
 
@@ -145,8 +151,9 @@ export default function PrivacyPage() {
           </p>
           <UnderleverandorTabell spraak="en" />
           <p>
-            When data is processed in the USA, this is covered by the EU Standard Contractual Clauses or the EU–US Data
-            Privacy Framework.
+            When data is processed in the USA, the transfer is covered by the EU Standard Contractual Clauses or the
+            EU–US Data Privacy Framework. You can get a copy by writing to{" "}
+            <a href={`mailto:${SELSKAP.epost}`}>{SELSKAP.epost}</a>.
           </p>
           <p>
             <strong>Services the business connects itself</strong>, such as Microsoft 365, its accounting system
@@ -172,19 +179,23 @@ export default function PrivacyPage() {
               Messages and deletion requests to us are kept for {LAGRING.henvendelserMaaneder} months after they are
               handled, so we can show we did what was asked.
             </li>
+            <li>
+              Data about contact persons at our customers is deleted no later than {LAGRING.etterAvtaleDager} days after
+              the contract ends, except what appears on our invoices.
+            </li>
             <li>Our own invoices to customers are kept for five years after the end of the financial year (Norwegian Bookkeeping Act).</li>
           </ul>
         </Del>
 
         <Del tittel="Security">
           <p>
-            All traffic is encrypted. Each business sees only its own data. The app stores your sign-in encrypted on the
+            Traffic to and from app.devello.no and the app is encrypted (HTTPS). Each business sees only its own data. The app stores your sign-in encrypted on the
             phone. Access to production data on our side is limited to those who need it to run the service.
           </p>
         </Del>
 
         <Del tittel="Cookies">
-          <p>app.devello.no only uses cookies needed to keep you signed in. No analytics and no advertising.</p>
+          <p>app.devello.no only uses necessary cookies: to keep you signed in and to connect Microsoft 365 and Boligmappa. No analytics and no advertising.</p>
         </Del>
 
         <Del tittel="Deleting your account">
@@ -203,7 +214,7 @@ export default function PrivacyPage() {
           <p>
             If it concerns data a business has entered about you, contact that business. If you contact us, we forward
             the request to the business and help them answer. For data we are responsible for, write to{" "}
-            <a href={`mailto:${SELSKAP.epost}`}>{SELSKAP.epost}</a>. We reply within 30 days.
+            <a href={`mailto:${SELSKAP.epost}`}>{SELSKAP.epost}</a>. We reply within one month. Devello has no data protection officer.
           </p>
           <p>
             If you believe we process data unlawfully, you can complain to the Norwegian Data Protection Authority (

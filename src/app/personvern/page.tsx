@@ -67,14 +67,19 @@ export default function PersonvernPage() {
           <strong>Om kundene til bedriftene</strong>
         </p>
         <p>
-          Når du ber en bedrift som bruker Devello om et tilbud, behandler vi det du har sendt bedriften: navn,
-          e-postadresse, telefonnummer, adresse, selve henvendelsen og eventuelle vedlegg. I tillegg tilbud, ordrer,
+          Sender du e-post til en bedrift som bruker Devello, for eksempel for å be om et tilbud, kan e-posten din
+          havne i Devello: navn, e-postadresse, telefonnummer, adresse, det du skriver og eventuelle vedlegg. I tillegg
+          tilbud, ordrer,
           dokumentasjon og fakturagrunnlag for jobben. Har du spørsmål om dette, kontakter du bedriften.
         </p>
         <p style={{ marginBottom: 6 }}>
           <strong>Om kontaktpersoner hos kundene våre</strong>
         </p>
         <p>Navn, e-post, telefon, fakturaopplysninger og det du skriver til oss.</p>
+        <p>
+          Opplysningene kommer fra deg, fra bedriften du jobber for, eller fra e-post og dokumenter som er sendt til
+          bedriften.
+        </p>
         <p className="muted">
           Vi samler ikke inn posisjon, kontakter, mikrofon eller annen informasjon fra telefonen enn det som står her.
         </p>
@@ -91,9 +96,9 @@ export default function PersonvernPage() {
             endringer i kalenderen og andre ting som angår jobben din.
           </li>
           <li>
-            <strong>På telefonen:</strong> innloggingen lagres kryptert. Ordrer og føringer som ikke er sendt ennå,
-            lagres lokalt så appen virker uten nett. Logger du ut, fjernes innloggingen og push-nøkkelen. Sletter du
-            appen, forsvinner alt som ligger på telefonen.
+            <strong>På telefonen:</strong> innloggingen lagres kryptert. Ordrene og kalenderen din og føringer som
+            ikke er sendt ennå, lagres lokalt så appen virker uten nett. Sletter du appen, forsvinner alt som ligger på
+            telefonen.
           </li>
           <li>Ingen reklame, ingen analyseverktøy, ingen sporing på tvers av apper.</li>
         </ul>
@@ -109,27 +114,32 @@ export default function PersonvernPage() {
           Når Devello behandler opplysninger på vegne av en bedrift, er det bedriften som har det rettslige grunnlaget
           (for ansatte vanligvis arbeidsavtalen og lovpålagt timeføring, for sluttkunder avtalen om oppdraget). For
           opplysninger Devello selv er ansvarlig for, er grunnlaget avtalen med kunden og vår berettigede interesse i å
-          drive en sikker tjeneste.
+          drive en sikker tjeneste. Fakturaene våre oppbevarer vi fordi bokføringsloven krever det.
         </p>
       </Del>
 
       <Del tittel="E-post fra Microsoft 365">
         <p>
-          Bedriften kan koble Devello til sin e-post i Microsoft 365. Da leser Devello e-post i innboksen for å finne
-          forespørsler fra kunder, og legger svarutkast i utkastmappen. Devello sender aldri e-post fra postkassen. Et
-          menneske ser over og trykker send. Bedriften kan koble fra når som helst.
+          Bedriften kan koble Devello til e-posten sin i Microsoft 365. Da henter Devello e-postene i innboksen fra en
+          dato bedriften velger: avsender, emne, tekst og vedlegg. De lagres i bedriftens konto så bedriften kan
+          behandle forespørsler fra kunder. E-post som ikke er en forespørsel, kan bedriften slette. Devello legger
+          svarutkast i utkastmappen, men sender aldri e-post fra postkassen. Et menneske ser over og trykker send.
+          Bedriften kan koble fra når som helst.
         </p>
       </Del>
 
       <Del tittel="Kunstig intelligens">
         <p>
           Devello bruker Claude fra Anthropic til å lage utkast til tilbud, ordrebeskrivelser og fakturaforslag. For å
-          gjøre det sender vi den aktuelle forespørselen, vedlegg og føringer til Anthropic. Prisene regnes alltid ut
+          gjøre det sender vi den aktuelle forespørselen, vedlegg, føringer og tidligere tilbud bedriften laster opp til
+          Anthropic. Prisene regnes alltid ut
           av vår egen kode fra bedriftens prisliste, ikke av AI-en.
         </p>
         <p>
-          Anthropic bruker ikke opplysningene til å trene modellene sine. Når Devello lærer av tidligere tilbud for å
-          bli bedre for den enkelte bedriften, fjerner vi navn, adresser, e-postadresser og telefonnumre først.
+          Etter avtalen vår med Anthropic brukes ikke opplysningene til å trene modellene deres. Når Devello lærer av
+          tidligere tilbud for å bli bedre for den enkelte bedriften, fjerner vi automatisk kjente navn og
+          kontaktopplysninger, og de e-postadressene, telefonnumrene og adressene vi finner i teksten, fra det vi
+          lagrer til dette. Devello tar ingen avgjørelser om deg som bare er automatiske.
         </p>
       </Del>
 
@@ -144,8 +154,9 @@ export default function PersonvernPage() {
         </p>
         <UnderleverandorTabell spraak="nb" />
         <p>
-          Når opplysninger behandles i USA, skjer det med EUs standardavtaler (Standard Contractual Clauses) eller
-          EU–US Data Privacy Framework.
+          Når opplysninger behandles i USA, er overføringen sikret med EUs standardavtaler (Standard Contractual
+          Clauses) eller EU–US Data Privacy Framework. Du kan få en kopi av grunnlaget ved å skrive til{" "}
+          <a href={`mailto:${SELSKAP.epost}`}>{SELSKAP.epost}</a>.
         </p>
         <p>
           <strong>Tjenester bedriften selv kobler til</strong>, for eksempel Microsoft 365, regnskapssystemet
@@ -173,21 +184,25 @@ export default function PersonvernPage() {
             Henvendelser og sletteforespørsler til oss lagres i {LAGRING.henvendelserMaaneder} måneder etter at de er
             behandlet, så vi kan vise at vi har gjort det vi ble bedt om.
           </li>
+          <li>
+            Opplysninger om kontaktpersoner hos kundene våre slettes senest {LAGRING.etterAvtaleDager} dager etter at
+            kundeavtalen er avsluttet, bortsett fra det som står på fakturaene våre.
+          </li>
           <li>Våre egne fakturaer til kundene lagres i fem år etter utgangen av regnskapsåret (bokføringsloven).</li>
         </ul>
       </Del>
 
       <Del tittel="Sikkerhet">
         <p>
-          All trafikk er kryptert. Hver bedrift ser bare sine egne data. Innlogging i appen lagres kryptert på
+          Trafikken til og fra app.devello.no og appen er kryptert (HTTPS). Hver bedrift ser bare sine egne data. Innlogging i appen lagres kryptert på
           telefonen. Tilgangen til produksjonsdata hos oss er begrenset til de som trenger den for å drive tjenesten.
         </p>
       </Del>
 
       <Del tittel="Informasjonskapsler">
         <p>
-          app.devello.no bruker bare informasjonskapsler som trengs for å holde deg innlogget. Ingen analyse og ingen
-          reklame.
+          app.devello.no bruker bare nødvendige informasjonskapsler: for å holde deg innlogget og for å koble til
+          Microsoft 365 og Boligmappa. Ingen analyse og ingen reklame.
         </p>
       </Del>
 
@@ -207,7 +222,7 @@ export default function PersonvernPage() {
         <p>
           Gjelder det opplysninger en bedrift har lagt inn om deg, tar du det med bedriften. Kontakter du oss, sender
           vi henvendelsen videre til bedriften og hjelper dem å svare. Gjelder det opplysninger vi er ansvarlige for,
-          skriver du til <a href={`mailto:${SELSKAP.epost}`}>{SELSKAP.epost}</a>. Vi svarer innen 30 dager.
+          skriver du til <a href={`mailto:${SELSKAP.epost}`}>{SELSKAP.epost}</a>. Vi svarer innen én måned. Devello har ikke personvernombud.
         </p>
         <p>
           Mener du at vi behandler opplysninger i strid med reglene, kan du klage til Datatilsynet (
